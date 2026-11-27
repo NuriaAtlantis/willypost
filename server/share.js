@@ -8,6 +8,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { spawn, execFileSync } from 'node:child_process';
 import { pipeline } from 'node:stream';
+import { Resolver } from 'node:dns/promises';
 import { SHARE_PORT, BIN_DIR } from './config.js';
 import { ProviderError } from './providers/_http.js';
 
@@ -207,13 +208,35 @@ export function stopTunnel() {
   tunnel = null;
 }
 
+// DNS públicos para comprobar el nombre del túnel sin depender de la red local.
+const publicDns = new Resolver({ timeout: 3000, tries: 1 });
+publicDns.setServers(['1.1.1.1', '8.8.8.8']);
+
+async function resolvesPublicly(host) {
+  try { return (await publicDns.resolve4(host)).length > 0; } catch { return false; }
+}
+
 async function waitReachable(base) {
+  const host = new URL(base).hostname;
   const deadline = Date.now() + 40000;
+  // Cloudflare tarda unos segundos en publicar el nombre del túnel. Si se pregunta antes, algunas redes
+  // se guardan el «no existe» durante minutos y este ordenador ya no lo encuentra.
+  await new Promise((r) => setTimeout(r, 4000));
+  let publicOk = 0;
   while (Date.now() < deadline) {
+    let localDnsMiss = false;
     try {
       const r = await fetch(`${base}/health`, { signal: AbortSignal.timeout(5000) });
       if (r.ok) return true;
-    } catch { /* aún no resuelve el DNS */ }
+    } catch (e) {
+      localDnsMiss = ['ENOTFOUND', 'EAI_AGAIN'].includes(e?.cause?.code);
+    }
+    // Las redes sociales usan sus propios DNS: si el nombre ya existe en los públicos, el túnel les sirve
+    // aunque este ordenador siga con el «no existe» guardado.
+    if (localDnsMiss && await resolvesPublicly(host)) {
+      publicOk += 1;
+      if (publicOk >= 2) return true;
+    }
     await new Promise((r) => setTimeout(r, 2000));
   }
   return false;
