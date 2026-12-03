@@ -2,7 +2,7 @@
 
 **Programa tus redes en un rato, no en toda la semana.**
 
-WillyPost es un programador de redes sociales **gratuito** que se instala en tu propio ordenador (Windows o Mac). Es un regalo sin ánimo de lucro de Nuria Olive Soler, profesora de la [Willy SEO Academy](https://willyseo.net), para los alumnos de la Academia.
+WillyPost es un programador de redes sociales **gratuito** que se instala en tu propio ordenador (Windows o Mac). Es un regalo sin ánimo de lucro de Nuria Olive Soler, profesora de la [Willy SEO Academy](https://willyseo.net), para cualquiera que lo quiera usar (empezando por los alumnos de la Academia).
 
 - **Calendario visual**: ves el mes entero y arrastras las publicaciones para cambiarlas de día.
 - **8 redes en un solo sitio**: Facebook (Páginas), Instagram, Threads, TikTok, YouTube Shorts, Google Business Profile, LinkedIn y Bluesky.
