@@ -1,7 +1,9 @@
-const dtf = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const df = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-const dfs = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
-const tf = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+import { LOCALE, lang } from '../i18n/index.js';
+
+const dtf = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const df = new Intl.DateTimeFormat(LOCALE, { weekday: 'long', day: 'numeric', month: 'long' });
+const dfs = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
+const tf = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
 
 export const fmtDateTime = (iso) => (iso ? dtf.format(new Date(iso)).replace(/\./g, '') : 'Sin fecha');
 export const fmtDay = (iso) => (iso ? df.format(new Date(iso)) : '');
@@ -27,7 +29,7 @@ export function fmtSize(bytes) {
   if (!bytes && bytes !== 0) return '';
   if (bytes < 1024) return bytes + ' B';
   if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
-  return (bytes / 1024 / 1024).toFixed(1).replace('.', ',') + ' MB';
+  return (bytes / 1024 / 1024).toFixed(1).replace('.', lang === 'en' ? '.' : ',') + ' MB';
 }
 
 export function snippet(text, n = 80) {

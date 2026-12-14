@@ -4,7 +4,7 @@ import { api } from '../lib/api.js';
 import { downloadText, copyText } from '../lib/format.js';
 import { useToast } from '../lib/toast.jsx';
 import { go } from '../lib/router.js';
-import { Button, Field, CopyButton } from '../components/ui.jsx';
+import { Button, Field, CopyButton, LangSwitch } from '../components/ui.jsx';
 import { Logo } from '../components/Layout.jsx';
 
 function Shell({ children, headline }) {
@@ -25,6 +25,7 @@ function Shell({ children, headline }) {
         <small className="auth-foot">Tus datos y tus claves se quedan en tu ordenador.</small>
       </section>
       <section className="auth-form">
+        <div className="auth-lang"><LangSwitch compact /></div>
         <div className="auth-card">{children}</div>
       </section>
     </div>

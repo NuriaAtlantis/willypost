@@ -358,7 +358,8 @@ function ComposerInner() {
       (e.details || []).forEach((d) => {
         if (typeof d === 'string') { lines.push(d); return; }
         if (!d.message) return;
-        const line = d.network ? `${netLabel(d.network, app.networks)}: ${d.message}` : d.message;
+        const label = d.network ? netLabel(d.network, app.networks) : '';
+        const line = label && !d.message.startsWith(`${label}:`) ? `${label}: ${d.message}` : d.message;
         lines.push(line);
         if (d.account_id) (byAccount[d.account_id] = byAccount[d.account_id] || []).push(d.message);
       });

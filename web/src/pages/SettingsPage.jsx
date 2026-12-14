@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { User, Clock, Globe, Megaphone, Hash, Plus, Trash2, Pencil, Check, LogOut, X, KeyRound } from 'lucide-react';
+import { User, Languages, Clock, Globe, Megaphone, Hash, Plus, Trash2, Pencil, Check, LogOut, X, KeyRound } from 'lucide-react';
 import { api } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { useToast } from '../lib/toast.jsx';
-import { Button, PageHeader, IconBox, Field, Modal, Empty, useConfirm } from '../components/ui.jsx';
+import { LangSwitch, Button, PageHeader, IconBox, Field, Modal, Empty, useConfirm } from '../components/ui.jsx';
 
 const COLORS = ['#5881B9', '#E1306C', '#34A853', '#F5A623', '#8B5CF6', '#EF4444', '#0EA5A5', '#203046'];
 
@@ -70,6 +70,10 @@ export default function SettingsPage() {
             <Button variant="secondary" icon={KeyRound} onClick={() => setPwModal(true)}>Cambiar contraseña</Button>
             <Button variant="secondary" icon={LogOut} onClick={app.logout}>Cerrar sesión</Button>
           </div>
+        </Section>
+
+        <Section icon={Languages} title="Idioma" sub="Idioma de los menús y los botones. Tus publicaciones no se traducen.">
+          <LangSwitch />
         </Section>
 
         <Section icon={Globe} title="Zona horaria" sub="Los límites diarios (5 publicaciones y 10 stories) se cuentan por día natural en tu hora local.">

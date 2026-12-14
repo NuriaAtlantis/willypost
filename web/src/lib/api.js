@@ -1,3 +1,5 @@
+import { translateResponse } from '../i18n/index.js';
+
 export class ApiError extends Error {
   constructor(message, status, details) {
     super(message);
@@ -35,7 +37,7 @@ async function request(method, url, body, { form = false } = {}) {
   let data = null;
   const text = await res.text();
   if (text) {
-    try { data = JSON.parse(text); } catch { data = null; }
+    try { data = translateResponse(url, JSON.parse(text)); } catch { data = null; }
   }
   if (!res.ok) {
     const msg = (data && data.error) || `Algo ha ido mal (error ${res.status}).`;

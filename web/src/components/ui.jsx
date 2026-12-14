@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { X, Loader2, Copy, Check } from 'lucide-react';
 import { copyText } from '../lib/format.js';
 import { useToast } from '../lib/toast.jsx';
+import { lang, setLang } from '../i18n/index.js';
 
 export function Button({ variant = 'primary', size, icon: Icon, loading, children, className = '', ...rest }) {
   return (
@@ -184,6 +185,19 @@ export function Switch({ checked, onChange, label, disabled }) {
       className={`switch ${checked ? 'on' : ''}`} onClick={() => onChange(!checked)}>
       <span />
     </button>
+  );
+}
+
+/** Español / English. Con compact, solo las siglas (menú lateral y pantalla de entrada). */
+export function LangSwitch({ compact }) {
+  return (
+    <div className={`lang-switch ${compact ? 'compact' : ''}`} role="group" aria-label="Idioma">
+      {[['es', 'Español'], ['en', 'English']].map(([id, name]) => (
+        <button key={id} type="button" lang={id} className={lang === id ? 'on' : ''} aria-pressed={lang === id} title={name} onClick={() => setLang(id)}>
+          {compact ? id.toUpperCase() : name}
+        </button>
+      ))}
+    </div>
   );
 }
 

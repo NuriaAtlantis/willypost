@@ -5,6 +5,8 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import listPlugin from '@fullcalendar/list';
 import interactionPlugin, { Draggable } from '@fullcalendar/interaction';
 import esLocale from '@fullcalendar/core/locales/es';
+import enLocale from '@fullcalendar/core/locales/en-gb';
+import { LOCALE, lang } from '../i18n/index.js';
 import { Plus, Sparkles, Check, GripVertical, PanelRightClose, PanelRightOpen, Plug, PenLine, Bot, Rocket, FileEdit, Hand } from 'lucide-react';
 import { api, qs } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
@@ -270,8 +272,8 @@ export default function Calendar() {
           <FullCalendar
             ref={calRef}
             plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
-            locales={[esLocale]}
-            locale="es"
+            locales={[esLocale, enLocale]}
+            locale={lang === 'en' ? 'en-gb' : 'es'}
             firstDay={1}
             initialView={view}
             height="auto"
@@ -367,7 +369,7 @@ function DraftCard({ d, app, onOpen, extra }) {
       {thumb ? <MediaThumb m={thumb} className="draft-thumb" /> : <span className="draft-thumb none"><TypeIco size={18} /></span>}
       <div className="draft-main">
         <b>{snippet(d.caption, 60) || 'Sin texto'}</b>
-        <span><TypeIco size={12} /> {TYPE_LABEL[d.type]}{d.scheduled_at ? ` · ${new Date(d.scheduled_at).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}` : ''}</span>
+        <span><TypeIco size={12} /> {TYPE_LABEL[d.type]}{d.scheduled_at ? ` · ${new Date(d.scheduled_at).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' })}` : ''}</span>
         <span className="ev-dots">{nets.map((n) => <NetDot key={n} id={n} color={netColor(n, app.networks)} size={8} />)}</span>
         {extra}
       </div>

@@ -66,7 +66,8 @@ export function networkInfo(id, configuredFamilies = new Set(), centralFamilies 
     redirectUri: p.authType === 'apppassword' ? null : redirectUriFor(p),
     supports: p.supports,
     limits: p.limits || {},
-    needsApproval: (central && !own && p.centralNeedsApproval) || p.needsApproval || null,
+    // centralNeedsApproval: null quita el aviso en modo central (sin caer en el de "tu propia app").
+    needsApproval: (central && !own && p.centralNeedsApproval !== undefined ? p.centralNeedsApproval : p.needsApproval) || null,
     // En modo central se enseñan las notas sin instrucciones de "tu app de desarrollador" (si la red las tiene).
     notes: (central && !own && p.centralNotes) || p.notes || '',
     credsConfigured: isPwd ? true : own,

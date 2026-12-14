@@ -7,7 +7,7 @@ import {
 import { useApp } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
 import { fmtDateTime, snippet, ymd } from '../lib/format.js';
-import { Button } from './ui.jsx';
+import { Button, LangSwitch } from './ui.jsx';
 import { useMissedActions } from './PostDetail.jsx';
 import { go } from '../lib/router.js';
 
@@ -118,6 +118,7 @@ function Header() {
         <input type="date" aria-label="Ir a una fecha" defaultValue={ymd(new Date())} onChange={(e) => { if (e.target.value) { go('/'); app.gotoDate(e.target.value); } }} />
       </label>
       <div className="topbar-right">
+        <LangSwitch compact />
         <Bell_ />
         <Button icon={Plus} onClick={() => app.openComposer({})}>Crear publicación</Button>
       </div>

@@ -20,7 +20,7 @@ Free, non-profit desktop app that schedules and publishes posts to the user's ow
 
 **Larga:**
 ```text
-WillyPost is a free, non-profit social media scheduler for the students of the Willy SEO Academy (small businesses, freelancers and local-marketing professionals). It is a desktop application for Windows and macOS that runs entirely on the user's own computer: the user writes a post, attaches images or a video, chooses which of their own accounts it goes to (Facebook Pages, Instagram professional accounts, Threads, TikTok, YouTube, Google Business Profile, LinkedIn) and when, and WillyPost publishes it at that time. It only publishes content the user has created and scheduled; it does not read messages, follow, like or comment, and it has no ads or analytics. All user data (posts, media, tokens) is stored only on the user's computer. The platform apps are owned by Diving With Us SL, which also runs a stateless connection service (auth.willypost.com) that adds the app secret during the OAuth code-for-token exchange and stores nothing. The program is open source (MIT + Commons Clause, cannot be sold): https://github.com/NuriaAtlantis/willypost. Website: https://willypost.com/ · English overview: https://willypost.com/en.html
+WillyPost is a free, non-profit social media scheduler for small businesses, freelancers and marketing professionals, open to anyone. It is a desktop application for Windows and macOS that runs entirely on the user's own computer: the user writes a post, attaches images or a video, chooses which of their own accounts it goes to (Facebook Pages, Instagram professional accounts, Threads, TikTok, YouTube, Google Business Profile, LinkedIn) and when, and WillyPost publishes it at that time. It only publishes content the user has created and scheduled; it does not read messages, follow, like or comment, and it has no ads or analytics. All user data (posts, media, tokens) is stored only on the user's computer. The platform apps are owned by Diving With Us SL, which also runs a stateless connection service (auth.willypost.com) that adds the app secret during the OAuth code-for-token exchange and stores nothing. The program is open source (MIT + Commons Clause, cannot be sold): https://github.com/NuriaAtlantis/willypost. Website: https://willypost.com/ · English overview: https://willypost.com/en.html
 ```
 
 ---
@@ -154,7 +154,7 @@ We hold no Platform Data on our servers, so we have nothing to disclose. If we e
 
 **Verificación de acceso / proveedor de tecnología (si la piden)**
 ```text
-Diving With Us SL (business portfolio "AtlantisLZT", already business-verified) owns and operates the WillyPost app on behalf of the users of WillyPost, a free, non-profit desktop social media scheduler for small businesses and freelancers, mainly students of the Willy SEO Academy. Users connect their own Facebook Pages, Instagram professional accounts linked to those Pages, and Threads profiles to schedule and publish their own content. We access no data beyond what is needed to list the user's Pages and accounts and to publish the posts they schedule, and we store no Platform Data on our servers: all data stays on the user's computer.
+Diving With Us SL (business portfolio "AtlantisLZT", already business-verified) owns and operates the WillyPost app on behalf of the users of WillyPost, a free, non-profit desktop social media scheduler for small businesses and freelancers, open to anyone. Users connect their own Facebook Pages, Instagram professional accounts linked to those Pages, and Threads profiles to schedule and publish their own content. We access no data beyond what is needed to list the user's Pages and accounts and to publish the posts they schedule, and we store no Platform Data on our servers: all data stays on the user's computer.
 ```
 
 ---
@@ -168,7 +168,7 @@ Free, non-profit desktop scheduler: users post videos to their own TikTok accoun
 
 ### 2.2 Cómo se usa cada producto y permiso
 ```text
-WillyPost is a free, non-profit desktop app (Windows/macOS) that lets small businesses and freelancers (students of the Willy SEO Academy) schedule posts to their own social media accounts. It is publicly downloadable from https://willypost.com/ and open source.
+WillyPost is a free, non-profit desktop app (Windows/macOS) that lets small businesses and freelancers schedule posts to their own social media accounts. It is publicly downloadable from https://willypost.com/ and open source.
 
 Login Kit / user.info.basic: in WillyPost's Networks screen the user clicks "Conectar TikTok" (Connect TikTok). The TikTok authorization page opens; after the user approves, TikTok redirects to https://willypost.com/callback.html, which forwards the code to the WillyPost app on the user's computer. WillyPost reads the user's open_id, display name and avatar to show which TikTok account is connected and, on the posting screen, which account will receive the post.
 
@@ -184,7 +184,7 @@ Respuestas típicas del formulario (⚠️ las preguntas exactas pueden cambiar;
 
 - **What does your app do / who are your users?**
 ```text
-WillyPost is a free, non-profit, publicly downloadable desktop social media scheduler (https://willypost.com/) for small businesses, freelancers and marketing professionals, mainly students of the Willy SEO Academy in Spain. Users create their own posts and publish them to their own accounts on several networks, including TikTok.
+WillyPost is a free, non-profit, publicly downloadable desktop social media scheduler (https://willypost.com/) for small businesses, freelancers and marketing professionals. Anyone can download it; the interface is available in English and Spanish. Users create their own posts and publish them to their own accounts on several networks, including TikTok.
 ```
 - **How will users post to TikTok?**
 ```text
@@ -194,7 +194,7 @@ From WillyPost's "Create post" screen, the user selects their connected TikTok a
 ```text
 Each user posts a few videos per week to their own account. We expect up to [[N_USUARIOS]] creators in the first year; WillyPost also enforces its own limit of 5 feed posts per account per day.
 ```
-(Sustituye `[[N_USUARIOS]]` por una estimación realista de alumnos que usarán TikTok.)
+(Sustituye `[[N_USUARIOS]]` por una estimación realista de personas que usarán TikTok.)
 
 ---
 
@@ -225,7 +225,7 @@ WillyPost lets local businesses publish "local posts" (updates with text, an opt
 ### 3.3 Formulario de acceso a la API de Business Profile
 ```text
 Company: Diving With Us SL (B76160340). Project number: [[NUMERO_PROYECTO_GOOGLE]].
-Use case: WillyPost (https://willypost.com/) is a free, non-profit desktop social media scheduler for small businesses and freelancers, students of the Willy SEO Academy. Business owners connect their own Google Business Profile with OAuth (scope business.manage) and schedule local posts (text, one photo, optional call-to-action button) that WillyPost publishes at the chosen time via accounts.locations.localPosts. We only list the user's accounts/locations so they can choose one, and create local posts. We do not modify business information or reviews, and we store no data on our servers: everything stays on the user's computer. Expected usage: a few posts per location per week.
+Use case: WillyPost (https://willypost.com/) is a free, non-profit desktop social media scheduler for small businesses and freelancers, open to anyone. Business owners connect their own Google Business Profile with OAuth (scope business.manage) and schedule local posts (text, one photo, optional call-to-action button) that WillyPost publishes at the chosen time via accounts.locations.localPosts. We only list the user's accounts/locations so they can choose one, and create local posts. We do not modify business information or reviews, and we store no data on our servers: everything stays on the user's computer. Expected usage: a few posts per location per week.
 ```
 
 ### 3.4 Formulario de cuota y auditoría de YouTube

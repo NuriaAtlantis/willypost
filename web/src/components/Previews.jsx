@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Heart, MessageCircle, Send, Bookmark, ThumbsUp, Share2, Repeat2, Music, Globe, Play, MoreHorizontal, Image as ImageIcon } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Heart, MessageCircle, Send, Bookmark, ThumbsUp, Share2, Repeat2, Music, Globe, Play, Pause, MoreHorizontal, Image as ImageIcon } from 'lucide-react';
 import { MediaThumb } from './Media.jsx';
 import { NetIcon } from './NetIcon.jsx';
 
@@ -9,6 +9,39 @@ const Avatar = ({ url, name, size = 34, net }) => (
     {net ? <i><NetIcon id={net} size={Math.round(size * 0.45)} /></i> : null}
   </span>
 );
+
+// El medio principal de la vista previa. Los vídeos se reproducen aquí mismo (con sonido) al pulsarlos:
+// TikTok exige que la vista previa sea del contenido real, no una miniatura.
+function PreviewMedia({ m }) {
+  if (m && m.kind === 'video') return <PreviewVideo key={m.id} m={m} />;
+  return <MediaThumb m={m} />;
+}
+
+function PreviewVideo({ m }) {
+  const ref = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [pct, setPct] = useState(0);
+  const [bad, setBad] = useState(false);
+  useEffect(() => { const v = ref.current; return () => { if (v) v.pause(); }; }, []);
+  if (bad) return <MediaThumb m={m} />;
+  const toggle = () => {
+    const v = ref.current;
+    if (!v) return;
+    if (v.paused) v.play().catch(() => {}); else v.pause();
+  };
+  return (
+    <div className={`mthumb pv-video ${playing ? 'playing' : ''}`}>
+      <video ref={ref} src={`${m.url}#t=0.1`} playsInline loop preload="metadata"
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setBad(true)}
+        onTimeUpdate={(e) => { const v = e.currentTarget; setPct(v.duration ? (v.currentTime / v.duration) * 100 : 0); }} />
+      <button type="button" className="pv-playbtn" onClick={toggle}
+        aria-label={playing ? 'Pausar el vídeo' : 'Reproducir el vídeo'} title={playing ? 'Pausar el vídeo' : 'Reproducir el vídeo'}>
+        <span>{playing ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" />}</span>
+      </button>
+      <i className="pv-progress" style={{ width: `${pct}%` }} />
+    </div>
+  );
+}
 
 function Placeholder({ ratio = '1 / 1' }) {
   return (
@@ -23,7 +56,7 @@ function MediaBlock({ media, ratio = '1 / 1', dots }) {
   if (!media.length) return <Placeholder ratio={ratio} />;
   return (
     <div className="pv-media" style={{ aspectRatio: ratio }}>
-      <MediaThumb m={media[0]} />
+      <PreviewMedia m={media[0]} />
       {dots && media.length > 1 ? (
         <>
           <span className="pv-count">1/{media.length}</span>
@@ -52,7 +85,7 @@ function Vertical({ net, type, caption, media, name, username, avatar }) {
   return (
     <Phone story={isStory}>
       <div className="pv-vmedia">
-        {media.length ? <MediaThumb m={media[0]} /> : <div className="pv-vph"><Play size={34} /><span>Vista vertical 9:16</span></div>}
+        {media.length ? <PreviewMedia m={media[0]} /> : <div className="pv-vph"><Play size={34} /><span>Vista vertical 9:16</span></div>}
       </div>
       {isStory ? (
         <div className="pv-story-top">
@@ -129,7 +162,7 @@ function Micro({ net, caption, media, name, username, avatar }) {
         <div className="pv-micro-main">
           <div><b>{name || 'Tu cuenta'}</b> <small>{username ? '@' + username.replace('@', '') : ''} · ahora</small></div>
           <Clamp text={caption} lines={8} />
-          {media.length ? <div className={`pv-micro-media n${Math.min(media.length, 4)}`}>{media.slice(0, 4).map((m) => <MediaThumb key={m.id} m={m} />)}</div> : null}
+          {media.length ? <div className={`pv-micro-media n${Math.min(media.length, 4)}`}>{media.length === 1 ? <PreviewMedia m={media[0]} /> : media.slice(0, 4).map((m) => <MediaThumb key={m.id} m={m} />)}</div> : null}
           <div className="pv-icons"><MessageCircle size={17} /><Repeat2 size={17} /><Heart size={17} /><Send size={17} /></div>
         </div>
       </div>

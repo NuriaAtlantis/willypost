@@ -340,10 +340,10 @@ export default {
   limits: { captionMax: 2200, carouselMax: 0, videoMaxSec: 600 },
   needsApproval:
     'Sin auditoría de TikTok, el vídeo llega a tu bandeja de TikTok (o se publica en privado). Para publicar en abierto TikTok tiene que auditar tu app.',
-  centralNeedsApproval:
-    'Mientras TikTok termina de aprobar WillyPost, el vídeo llega a tu bandeja de TikTok y desde ahí lo publicas con un toque.',
+  // Con la app de WillyPost no hay nada que el usuario tenga que aprobar: sin aviso.
+  centralNeedsApproval: null,
   centralNotes:
-    'Al programar eliges quién puede verlo y si permites comentarios. Si TikTok aún no deja publicar directamente, el vídeo llega a tu bandeja de TikTok.',
+    'Al programar eliges quién puede verlo y si permites comentarios. Si TikTok no permite publicar directamente en tu cuenta, el vídeo llega a tu bandeja de TikTok.',
   notes:
     'Sin auditoría de TikTok, el vídeo llega a tu bandeja de TikTok (o se publica en privado). Ábrela desde la notificación de la app de TikTok para terminar y publicar.',
   optionsSchema: [
