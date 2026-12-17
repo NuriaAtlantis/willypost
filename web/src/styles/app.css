@@ -718,7 +718,7 @@ select.input { appearance: none; background-image: url("data:image/svg+xml,%3Csv
   .sidebar-foot { flex-direction: column; }
   .content { padding: 24px 22px 56px; }
   .topbar { padding: 12px 22px; }
-  .composer { grid-template-columns: 1fr; }
+  .composer { grid-template-columns: minmax(0, 1fr); }
   .cmp-preview { position: static; }
   .steps3, .two-col, .mode-grid, .set-grid, .examples, .onboard, .help-layout { grid-template-columns: 1fr; }
   .row { grid-template-columns: 48px minmax(0, 1fr) auto; }

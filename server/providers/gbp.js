@@ -22,9 +22,9 @@ const POSTS_URL = (loc) => `https://mybusiness.googleapis.com/v4/${loc}/localPos
 
 const CTA_TYPES = ['BOOK', 'ORDER', 'SHOP', 'LEARN_MORE', 'SIGN_UP', 'CALL'];
 const APPROVAL_MSG =
-  'Google todavía no te ha dado acceso a la API de Business Profile. Hay que pedirlo con el formulario "Application for Basic API Access" ' +
-  '(ficha verificada con más de 60 días y web en la ficha) y activar después las APIs en tu proyecto de Google Cloud. ' +
-  'Mientras tanto, esta red se publica en modo manual.';
+  'Google no ha dado acceso a la API de Business Profile a esta conexión. Si conectaste con tu propia app de Google (opción avanzada), ' +
+  'hay que pedir el acceso con el formulario "Application for Basic API Access" (ficha verificada con más de 60 días y web en la ficha) ' +
+  'y activar después las APIs en tu proyecto de Google Cloud. Mientras tanto, esta red se publica en modo manual.';
 
 /** ¿Es el error típico de "API sin aprobar" (cuota 0 / API no activada)? */
 export function isApprovalError(e, { anyQuota = false } = {}) {
@@ -69,8 +69,8 @@ export default {
   limits: { captionMax: 1500, carouselMax: 1, videoMaxSec: 0 },
   needsApproval:
     'Google tiene que aprobar el acceso a su API (ficha verificada con más de 60 días). Mientras tanto, se publica en modo manual.',
-  centralNeedsApproval:
-    'Mientras Google termina de aprobar WillyPost, si la publicación no sale por API pasa a modo manual: te aviso y la publicas en dos clics.',
+  // Google ya aprobó la app de WillyPost: con la conexión central no hay aviso de aprobación.
+  centralNeedsApproval: null,
   centralNotes:
     'Publica novedades en tu ficha de Google (texto o 1 foto, con botón opcional). Necesitas ser propietario o administrador de la ficha.',
   notes:

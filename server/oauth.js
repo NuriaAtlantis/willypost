@@ -125,8 +125,25 @@ export function reconnectMismatchMessage(label, acc, candidates = []) {
 
 const stripTokens = (c) => ({ external_id: String(c.external_id), name: c.name, username: c.username, avatar_url: c.avatar_url });
 
+// Algunas redes (o el navegador, al recargar) mandan la vuelta dos veces seguidas con el mismo "state".
+// La segunda recibe el mismo resultado que la primera, en vez de «La conexión ha caducado o ya se usó».
+const callbackResults = new Map();
+const CALLBACK_REUSE_MS = 2 * 60 * 1000;
+
 /** Procesa el callback. Devuelve la ruta (hash) a la que redirigir. */
-export async function handleCallback(query) {
+export function handleCallback(query) {
+  const key = query?.state ? String(query.state) : '';
+  if (key && callbackResults.has(key)) return callbackResults.get(key);
+  const result = handleCallbackOnce(query);
+  if (key) {
+    callbackResults.set(key, result);
+    const forget = () => setTimeout(() => callbackResults.delete(key), CALLBACK_REUSE_MS).unref?.();
+    result.then(forget, forget);
+  }
+  return result;
+}
+
+async function handleCallbackOnce(query) {
   const { code, state } = query;
   // Meta a veces devuelve error_code/error_message (y error_reason) en vez de error/error_description.
   const error = query.error || query.error_code || query.error_reason;

@@ -85,7 +85,7 @@ export default function ListPage({ query }) {
           { id: 'all', label: 'Todas', count: counts.all },
         ]} />
         <div className="list-filters">
-          <div className="search"><Search size={16} /><input className="input" placeholder="Buscar en el texto…" value={text} onChange={(e) => setText(e.target.value)} /></div>
+          <div className="search"><Search size={16} /><input className="input" placeholder="Buscar en el texto…" aria-label="Buscar en el texto…" value={text} onChange={(e) => setText(e.target.value)} /></div>
           <select className="input" value={net} onChange={(e) => setNet(e.target.value)} aria-label="Red">
             <option value="">Todas las redes</option>
             {nets.map((n) => <option key={n} value={n}>{netLabel(n, app.networks)}</option>)}
@@ -104,8 +104,8 @@ export default function ListPage({ query }) {
           <Empty icon={ListX} title="No he podido cargar tus publicaciones" text="No te preocupes: siguen guardadas en tu ordenador. Comprueba que WillyPost está abierto y vuelve a probar."
             action={<Button variant="secondary" onClick={() => app.bump()}>Reintentar</Button>} />
         ) : filtered.length === 0 ? (
-          <Empty icon={ListX} title={posts.length ? 'No hay nada con estos filtros' : 'Todavía no hay publicaciones'}
-            text={posts.length ? 'Prueba a quitar algún filtro.' : 'Crea tu primera publicación y la verás aquí.'}
+          <Empty icon={ListX} title={!posts.length ? 'Todavía no hay publicaciones' : (text || net || status || camp) ? 'No hay nada con estos filtros' : 'No hay nada en esta pestaña'}
+            text={!posts.length ? 'Crea tu primera publicación y la verás aquí.' : (text || net || status || camp) ? 'Prueba a quitar algún filtro.' : 'Mira en las otras pestañas.'}
             action={!posts.length ? <Button icon={Plus} onClick={() => app.openComposer({})}>Crear publicación</Button> : null} />
         ) : (
           <div className="rows">

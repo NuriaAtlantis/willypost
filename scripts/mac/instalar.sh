@@ -305,7 +305,7 @@ echo "${C_GRAY}   - Se ha abierto en tu navegador: $WP_URL${C_RESET}"
 echo "${C_GRAY}   - La próxima vez, busca \"WillyPost\" con Spotlight (Cmd + Espacio) o en Launchpad, o haz doble clic en \"Abrir WillyPost\".${C_RESET}"
 echo "${C_GRAY}   - Arranca solo cuando enciendes el Mac. Si macOS avisa de un \"elemento en segundo plano\" (puede llamarse \"node\"), déjalo activado.${C_RESET}"
 echo "${C_GRAY}   - Para actualizar: descarga el ZIP nuevo y vuelve a ejecutar \"Instalar WillyPost\".${C_RESET}"
-echo "${C_GRAY}   - Puedes borrar la carpeta que descomprimiste: ya no hace falta.${C_RESET}"
+echo "${C_GRAY}   - Guarda la carpeta que descomprimiste: dentro está \"Desinstalar WillyPost\" por si algún día quieres quitarlo.${C_RESET}"
 echo "${C_GREEN}  ==================================================${C_RESET}"
 WP_PAUSED=1; pause_end
 exit 0

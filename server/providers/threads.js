@@ -252,6 +252,7 @@ export default {
     } else if (type === 'reel') {
       if (videos.length !== 1 || media.length !== 1) errs.push('Para vídeo en Threads necesitas exactamente 1 vídeo.');
     }
+    if (videos.some((v) => v.mime === 'video/webm')) errs.push('Threads no admite vídeos WebM: expórtalo en MP4 y vuelve a subirlo.');
     videos.forEach((v) => errs.push(...durationErrors(v, { max: 300, label: 'Threads' })));
     // type 'story': Threads no lo soporta; no es error, el core lo marca como manual.
     return errs;

@@ -11,7 +11,7 @@ WillyPost es un programador de redes sociales **gratuito** que se instala en tu 
 - **Claude te monta campañas**: conecta Claude Desktop o Claude Code y pídele “una campaña de Black Friday de 2 semanas”. Llega a tu calendario como borrador para que la apruebes.
 - **Modo manual**: si una red no deja publicar automáticamente, a su hora te avisa y te deja el texto y los archivos listos.
 - **Conectar es pulsar «Conectar» y aceptar**: WillyPost tiene sus propias apps registradas en Meta, TikTok, Google y LinkedIn (titular: Diving With Us SL). Ya no hace falta crear una app de desarrollador.
-- **Tus datos son solo tuyos**: todo se guarda en tu ordenador. El servicio de conexión `auth.willypost.com` solo ve los códigos de paso, al conectar, y no guarda nada.
+- **Tus datos son solo tuyos**: todo se guarda en tu ordenador. El servicio de conexión `auth.willypost.com` solo ve los códigos de paso, al conectar o renovar una red, y no guarda nada.
 
 > **Web con las guías paso a paso:** <https://willypost.com/>
 
@@ -126,7 +126,7 @@ Quita los iconos, el arranque automático y la aplicación. **Antes de borrar tu
 
 **¿Tengo que crear mi propio “carné” en cada red?** Ya no: WillyPost usa sus apps aprobadas por cada red y tú solo pulsas **Conectar**. Si prefieres que las claves sean solo tuyas, o una red aún no está aprobada, cada guía explica la opción avanzada de usar tu propia app.
 
-**¿Cómo publica en TikTok?** Tú eliges en cada publicación: directamente o a tu bandeja de TikTok (lo terminas en la app). TikTok exige una auditoría para publicar en abierto desde una app; hasta que la app de WillyPost la tenga, la publicación directa sale como privada.
+**¿Cómo publica en TikTok?** Tú eliges en cada publicación: directamente o a tu bandeja de TikTok (lo terminas en la app). TikTok exige una auditoría para publicar en abierto desde una app; hasta que la app de WillyPost la tenga, la publicación directa solo funciona en privado y, si TikTok no la acepta, WillyPost manda el vídeo a tu bandeja y te avisa.
 
 **¿Se abre en el navegador? ¿Es una web?** Se abre en tu navegador, pero funciona **en tu ordenador** (`http://localhost:4747`); no hay ninguna web de WillyPost con tus datos.
 

@@ -377,6 +377,7 @@ export default {
     } else if (type === 'story') {
       if (media.length !== 1) errs.push('Una story de Instagram necesita exactamente 1 imagen o vídeo.');
     }
+    if (videos.some((v) => v.mime === 'video/webm')) errs.push('Instagram no admite vídeos WebM: expórtalo en MP4 y vuelve a subirlo.');
     if (type === 'reel' || (type === 'post' && videos.length)) videos.forEach((v) => errs.push(...durationErrors(v, { min: 3, max: 900, label: 'los Reels de Instagram' })));
     if (type === 'story') videos.forEach((v) => errs.push(...durationErrors(v, { min: 3, max: 60, label: 'las stories de Instagram' })));
     if ((type === 'post' || type === 'carousel') && images.some(sizeProblem)) {

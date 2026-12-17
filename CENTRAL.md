@@ -10,7 +10,7 @@ tu propia app («carné») se mantiene como opción avanzada.
 |---|---|---|
 | Web y guías (GitHub Pages, dominio propio) | `https://willypost.com/` | Portada, privacidad, términos, borrar datos, guías |
 | Página de vuelta OAuth (ya existe) | `https://willypost.com/callback.html` | Reenvía `code` y `state` a `http://localhost:<puerto>/oauth/callback` |
-| Servidor central (Cloudflare Worker) | `https://auth.willypost.com` | Añade la clave secreta en los canjes de tokens. No guarda nada. |
+| Servidor central (PHP en Hostinger; el Worker de `broker/worker.js` es la alternativa) | `https://auth.willypost.com` | Añade la clave secreta en los canjes de tokens. No guarda nada. |
 | Proxy de medios (mismo Worker) | `https://media.willypost.com` | Sirve a TikTok las fotos desde un dominio verificado |
 
 **Alojamiento (decidido el 2-nov-2026): todo en Hostinger**, donde Nuria ya tiene sus webs.
@@ -34,7 +34,7 @@ GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET` (el de Google es de tipo «App de escrit
 considera público, por eso se puede entregar). Una red sin sus variables simplemente no aparece.
 
 ### `GET /config`
-Datos públicos para que WillyPost sepa qué redes funcionan en modo central (caché 1 h en la app):
+Datos públicos para que WillyPost sepa qué redes funcionan en modo central (caché 15 min en la app):
 ```json
 { "version": 1,
   "relay": "https://willypost.com/callback.html",
@@ -112,6 +112,6 @@ pasa `Range`/`Content-Length`. TikTok verifica el dominio `willypost.com` por DN
   saliendo del ordenador del alumno.
 - Google en modo central: cliente de escritorio, `redirect_uri = http://localhost:<puerto>/oauth/callback`
   con PKCE, canje directo a Google desde el ordenador (no pasa por el broker).
-- Fotos de TikTok en modo central: la URL pública del túnel `https://<sub>.trycloudflare.com/m/…`
+- Fotos de TikTok en modo central (hoy WillyPost solo envía vídeo a TikTok; esto queda para cuando se activen las fotos): la URL pública del túnel `https://<sub>.trycloudflare.com/m/…`
   se convierte en `https://media.willypost.com/t/<sub>/m/…`.
 - `/api/networks` añade `central: true` cuando la red se puede conectar sin carné.

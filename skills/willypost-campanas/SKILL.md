@@ -70,7 +70,7 @@ Para cada pieza escribe el **texto base** y, cuando proceda, un texto propio por
 - **Facebook**: corto y conversacional; el enlace sí es clicable.
 - **Threads / Bluesky**: breve (500 / 300 caracteres), tono de conversación, 0-1 hashtags.
 - **YouTube Shorts**: título **obligatorio** con la palabra clave primero (≤ 100 caracteres, en `options_by_network.youtube.title`) + `#Shorts`, y visibilidad **obligatoria** en `options_by_network.youtube.privacy` (`public`, `unlisted` o `private`; propón una y el usuario la revisa). Sin título o sin visibilidad la pieza queda como borrador.
-- **Google Business Profile (ángulo SEO local)**: son alumnos de SEO, así que aprovecha la ficha. Texto de 150-300 palabras como máximo, **servicio + ciudad/zona** de forma natural en las primeras líneas, novedad u oferta concreta, y botón (`options_by_network.gbp.cta`: LEARN_MORE, BOOK, CALL…) con una URL a la página de servicio correspondiente. Sin hashtags ni emojis en exceso. Una foto real del negocio, no stock.
+- **Google Business Profile (ángulo SEO local)**: son alumnos de SEO, así que aprovecha la ficha. Texto de 150-200 palabras (Google admite como máximo 1.500 caracteres), **servicio + ciudad/zona** de forma natural en las primeras líneas, novedad u oferta concreta, y botón (`options_by_network.gbp.cta`: LEARN_MORE, BOOK, CALL…) con una URL a la página de servicio correspondiente. Sin hashtags ni emojis en exceso. Una foto real del negocio, no stock.
 - Si el usuario tiene guía de estilo o ejemplos de textos suyos, imítalos.
 
 ## 5. Medios

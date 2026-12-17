@@ -338,7 +338,7 @@ export default {
   limits: { captionMax: 5000, carouselMax: 0, videoMaxSec: 180 },
   needsApproval: null,
   centralNotes:
-    'Sube el vídeo a tu canal como Short. Al programar eliges el título y quién puede verlo (público, oculto o privado).',
+    'Sube el vídeo a tu canal como Short. Al programar eliges el título y quién puede verlo (público, no listado o privado).',
   notes:
     'Sube el vídeo a tu canal. Si tu proyecto de Google no está verificado, YouTube puede dejarlo en privado. En modo "Testing" la conexión caduca a los 7 días: pasa la app a "Producción".',
   // Opciones específicas que puede mostrar el compositor.
@@ -430,7 +430,8 @@ export default {
     const body = {
       snippet: {
         title: deriveTitle(options, caption, media),
-        description: String(caption || '').slice(0, 5000),
+        // YouTube no admite < ni > en la descripción: se cambian por ‹ › para que no rechace el vídeo.
+        description: String(caption || '').replace(/</g, '‹').replace(/>/g, '›').slice(0, 5000),
         categoryId: '22',
       },
       status: { privacyStatus: privacy, selfDeclaredMadeForKids: false },
@@ -473,7 +474,7 @@ export default {
       });
       const s = st.items?.[0]?.status;
       if (s?.privacyStatus === 'private' && privacy !== 'private') {
-        warns.push('YouTube ha dejado el vídeo en privado porque tu proyecto de Google no está verificado.');
+        warns.push('YouTube ha dejado el vídeo en privado. Entra en YouTube Studio, mira el aviso del vídeo y, si no hay ninguno, cámbialo a Público.');
       }
       if (s?.uploadStatus === 'rejected' || s?.uploadStatus === 'failed') {
         throw new ProviderError(

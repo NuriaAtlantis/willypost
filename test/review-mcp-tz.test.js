@@ -68,14 +68,20 @@ test('Canarias en invierno: "+01:00" se rechaza con la hora correcta sugerida; "
   assert.equal(posts.at(-1).scheduled_at, `${Y}-01-15T11:00:00.000Z`);
 });
 
-test('Canarias en verano: "+01:00" es correcto; "+02:00" (hora de Madrid) no; UTC explícito siempre vale', async () => {
+test('Canarias en verano: "+01:00" es correcto; "+02:00" (Madrid) y "+00:00" (hora de invierno) no; "Z" siempre vale', async () => {
   let r = await create(`${Y}-07-15T10:00:00+01:00`);
   assert.ok(!r.isError, textOf(r));
   assert.equal(posts.at(-1).scheduled_at, `${Y}-07-15T09:00:00.000Z`);
   r = await create(`${Y}-07-15T10:00:00+02:00`);
   assert.equal(r.isError, true);
   assert.match(textOf(r), new RegExp(`envía ${Y}-07-15T10:00:00\\+01:00`));
+  // Copiar el desfase de invierno en una fecha de verano haría salir la pieza una hora tarde.
+  const before = posts.length;
   r = await create(`${Y}-07-15T10:00:00+00:00`);
+  assert.equal(r.isError, true);
+  assert.match(textOf(r), new RegExp(`envía ${Y}-07-15T10:00:00\\+01:00`));
+  assert.equal(posts.length, before, 'no se crea nada con la hora mal');
+  r = await create(`${Y}-07-15T10:00:00Z`);
   assert.ok(!r.isError, textOf(r));
   assert.equal(posts.at(-1).scheduled_at, `${Y}-07-15T10:00:00.000Z`);
 });

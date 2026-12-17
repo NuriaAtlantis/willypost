@@ -220,13 +220,13 @@ async function normalizeScheduledAt(value) {
     throw new UserError(`scheduled_at ya ha pasado ("${s}"). Ahora son las ${localIso(new Date(), tz)}. Elige una fecha futura (llama a willypost_status para ver la hora actual).`);
   }
   // Un desfase numérico que no es el de la zona del alumno casi siempre es un error (p. ej. "+01:00" para
-  // Canarias en invierno, que es +00:00): la publicación saldría una hora antes o después. UTC explícito
-  // ("Z" o "+00:00") vale siempre: es una hora absoluta sin ambigüedad.
+  // Canarias en invierno, que es +00:00, o "+00:00" en verano, que es +01:00): la publicación saldría una hora
+  // antes o después. Solo "Z" vale siempre como hora UTC explícita.
   const off = /([+-])(\d{2}):?(\d{2})?$/.exec(s);
   if (off && !/z$/i.test(s)) {
     const given = (off[1] === '-' ? -1 : 1) * (Number(off[2]) * 60 + Number(off[3] || 0));
     const expected = Math.round(tzOffsetMs(d, tz) / 60000);
-    if (given !== 0 && given !== expected) {
+    if (given !== expected) {
       const wall = s.slice(0, s.length - off[0].length);
       const intended = wallTimeToDate(wall, tz);
       const hhmm = (wall.split('T')[1] || '').slice(0, 5);
@@ -314,7 +314,7 @@ const postItemShape = {
   captions_by_network: z.record(z.string(), z.string()).optional().describe('Texto propio por red, p. ej. {"linkedin":"…","instagram":"…"}. Sustituye al texto base en esa red. Respeta los límites de cada red (get_network_specs).'),
   options_by_network: z.record(z.string(), z.record(z.string(), z.any())).optional().describe('Opciones específicas por red, p. ej. {"youtube":{"title":"…","privacy":"public"},"gbp":{"cta":{"actionType":"LEARN_MORE","url":"https://…"}},"tiktok":{"tiktok_mode":"direct"}}. En TikTok NO se puede poner la privacidad, comentarios/dúos/stitch ni el contenido comercial: los elige el alumno al aprobar.'),
   media_ids: z.array(z.number().int()).optional().describe('IDs de archivos ya subidos con upload_media, en orden (el primero es la portada del carrusel). Los medios se suben ANTES de crear la pieza.'),
-  scheduled_at: z.string().optional().describe('Fecha y hora de publicación en la HORA LOCAL del usuario, en ISO 8601 CON desfase, p. ej. 2026-11-03T09:30:00+01:00. El desfase debe ser el de la zona del alumno en esa fecha (lo da willypost_status; en Canarias, +00:00 en invierno). Si no la pones, se guarda como borrador sin fecha.'),
+  scheduled_at: z.string().optional().describe('Fecha y hora de publicación en la HORA LOCAL del usuario, en ISO 8601 CON desfase, p. ej. 2026-11-03T09:30:00+01:00. El desfase debe ser el de la zona del alumno en esa fecha (lo da willypost_status; en Canarias, +00:00 en invierno y +01:00 en verano). Si no la pones, se guarda como borrador sin fecha.'),
   notes: z.string().optional().describe('Nota interna para el alumno (idea, objetivo de la pieza, qué grabar…). No se publica.'),
 };
 
@@ -519,7 +519,7 @@ const server = new McpServer(
   { name: 'willypost', version: VERSION },
   {
     instructions:
-      'WillyPost es el programador de redes sociales del alumno de la Willy SEO Academy. Antes de planificar, llama a willypost_status (hora local, redes conectadas, modo borrador/programar) y get_free_slots. Sube los medios con upload_media antes de crear piezas. Envía siempre scheduled_at como ISO con desfase en la hora local del usuario. Límites por cuenta y día: 5 publicaciones de feed y 10 stories. Lo que crees llega como borrador que el alumno aprueba en WillyPost (salvo que haya activado programación directa). Tú NO puedes aprobar, publicar al momento, reintentar envíos ni cambiar ajustes: si una herramienta devuelve un error 403 o 409, cuéntaselo al alumno con las mismas palabras del mensaje y dile qué hacer en WillyPost.',
+      'WillyPost es el programador de redes sociales del usuario (a menudo, un alumno de la Willy SEO Academy). Antes de planificar, llama a willypost_status (hora local, redes conectadas, modo borrador/programar) y get_free_slots. Sube los medios con upload_media antes de crear piezas. Envía siempre scheduled_at como ISO con desfase en la hora local del usuario. Límites por cuenta y día: 5 publicaciones de feed y 10 stories. Lo que crees llega como borrador que el alumno aprueba en WillyPost (salvo que haya activado programación directa). Tú NO puedes aprobar, publicar al momento, reintentar envíos ni cambiar ajustes: si una herramienta devuelve un error 403 o 409, cuéntaselo al alumno con las mismas palabras del mensaje y dile qué hacer en WillyPost.',
   },
 );
 
@@ -803,7 +803,7 @@ tool('create_campaign', {
 tool('update_post', {
   title: 'Modificar publicación',
   description:
-    'Modifica una publicación que aún NO se ha publicado (borrador, programada, fallida o perdida). Solo envía los campos que quieras cambiar; el resto se conserva. scheduled_at en hora local con desfase ISO (o null para quitarle la fecha y dejarla como borrador). Si cambias networks/account_ids se reemplazan los destinos. Ojo: al editar, la pieza se marca como creada por Claude y, si el alumno usa el modo "borrador", volverá a quedar pendiente de aprobación.',
+    'Modifica una publicación que aún NO se ha publicado (borrador, programada, fallida o perdida). Solo envía los campos que quieras cambiar; el resto se conserva. scheduled_at en hora local con desfase ISO (o null para quitarle la fecha y dejarla como borrador). Si cambias networks/account_ids se reemplazan los destinos. Ojo: si el alumno usa el modo "borrador", al editarla volverá a quedar pendiente de aprobación.',
   inputSchema: {
     id: z.number().int().describe('ID de la publicación (ver get_calendar).'),
     type: z.enum(TYPES).optional(),
@@ -917,7 +917,7 @@ server.registerPrompt('campana', {
         ``,
         `Sigue este método:`,
         `1. Llama a willypost_status (hora local, cuentas conectadas, modo borrador/programar). Si falta alguna red o hay cuentas caducadas, dímelo.`,
-        `2. Si no tienes claro el público, la oferta, el enlace/CTA, el tono o las fechas clave, pregúntamelo ANTES de seguir (máximo 4 preguntas, de golpe).`,
+        `2. Si no tienes claro el público, la oferta, el enlace/CTA, el tono o las fechas clave, pregúntamelo ANTES de seguir (solo lo que falte, todo de una vez).`,
         `3. Llama a get_network_specs para respetar formatos y longitudes, y a get_free_slots/get_calendar para ver qué hay ya en el calendario. Recuerda: máximo 5 publicaciones de feed y 10 stories por cuenta y día.`,
         `4. Diseña un mix de contenido por red y etapa del embudo (atraer, educar, convencer, convertir): reels, carruseles, posts, stories. Un texto NATIVO por red (gancho en la primera línea, CTA clara, hashtags según la red; para Google Business Profile, ángulo de SEO local con servicio + zona y sin hashtags).`,
         `5. Si tengo archivos (fotos/vídeos), pídeme las rutas y súbelos con upload_media antes de crear nada. Si faltan medios para alguna pieza, dímelo y dime qué grabar o diseñar.`,

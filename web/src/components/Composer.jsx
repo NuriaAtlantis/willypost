@@ -321,7 +321,7 @@ function ComposerInner() {
       const problem = (type === 'carousel' && media.length < 2) ? 'Un carrusel necesita al menos 2 imágenes.'
         : (type === 'reel' && !hasVideo) ? 'Un reel necesita un vídeo. Súbelo en el paso 3.'
           : (type === 'story' && !media.length) ? 'Una story necesita una imagen o un vídeo. Añádelo en el paso 3.'
-            : needsMediaNets.length ? `${needsMediaNets.map((a) => netLabel(a.network, app.networks)).join(' y ')} no permite publicar solo texto: añade una imagen o un vídeo en el paso 3.` : '';
+            : needsMediaNets.length ? `Sin imagen ni vídeo no se puede publicar en ${needsMediaNets.map((a) => netLabel(a.network, app.networks)).join(', ')}: añade una imagen o un vídeo en el paso 3.` : '';
       if (problem) { setErrors({ general: problem, lines: [], byAccount: {} }); scrollToErrors(); return; }
     }
     if (submitting.current) return;
@@ -503,7 +503,7 @@ function ComposerInner() {
             </div>
             {mediaHints.map((h) => <div className="notice warn" key={h}><TriangleAlert size={18} /><div>{h}</div></div>)}
             {needsMediaNets.length > 0 && (
-              <div className="notice warn"><TriangleAlert size={18} /><div>{needsMediaNets.map((a) => netLabel(a.network, app.networks)).join(' y ')} no permite publicar solo texto: añade una imagen o vídeo.</div></div>
+              <div className="notice warn"><TriangleAlert size={18} /><div>Sin imagen ni vídeo no se puede publicar en {needsMediaNets.map((a) => netLabel(a.network, app.networks)).join(', ')}: añade una imagen o un vídeo.</div></div>
             )}
           </section>
 
@@ -531,7 +531,7 @@ function ComposerInner() {
                   : <>Ahora mismo usa el texto base. Si lo cambias aquí, solo cambiará en {netLabel(activeAcc.network, app.networks)}.</>}
               </div>
             )}
-            <textarea ref={taRef} className="textarea cmp-text" rows={7} value={text} onChange={(e) => setText(e.target.value)}
+            <textarea ref={taRef} className="textarea cmp-text" aria-label="Texto de la publicación" rows={7} value={text} onChange={(e) => setText(e.target.value)}
               placeholder={activeAcc ? `Texto para ${netLabel(activeAcc.network, app.networks)}…` : 'Escribe aquí el texto de tu publicación. Luego podrás adaptarlo a cada red…'} />
             <div className="text-tools">
               <div className="snip-wrap">

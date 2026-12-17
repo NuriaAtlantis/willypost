@@ -179,7 +179,7 @@ function PostDetailInner({ id }) {
               {t.status === 'failed' && (
                 <Button size="sm" variant="secondary" icon={RotateCcw} onClick={() => run('r' + t.id, () => api.post(`/api/targets/${t.id}/retry`), 'Reintentando…')} loading={busy === 'r' + t.id}>Reintentar</Button>
               )}
-              {t.status === 'manual_pending' && (
+              {(t.status === 'manual_pending' || t.status === 'failed') && (
                 <Button size="sm" icon={Check} onClick={() => run('m' + t.id, () => api.post(`/api/targets/${t.id}/manual-done`, {}), '¡Genial! Marcada como publicada.')} loading={busy === 'm' + t.id}>Ya la he publicado</Button>
               )}
             </div>

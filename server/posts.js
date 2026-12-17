@@ -100,7 +100,7 @@ export function listPosts(userId, { from, to, status, campaign_id } = {}) {
   if (from) { where.push('(scheduled_at >= ? OR scheduled_at IS NULL)'); params.push(parseFilterDate(from, 'desde').toISOString()); }
   if (to) { where.push('(scheduled_at < ? OR scheduled_at IS NULL)'); params.push(parseFilterDate(to, 'hasta').toISOString()); }
   if (status) {
-    const list = String(status).split(',');
+    const list = String(status).split(',').map((s) => s.trim()).filter(Boolean);
     where.push(`status IN (${list.map(() => '?').join(',')})`);
     params.push(...list);
   }

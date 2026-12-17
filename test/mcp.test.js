@@ -173,7 +173,7 @@ test('create_post mapea networks a account_ids, textos por red y marca created_b
       networks: ['instagram', 'tiktok'],
       captions_by_network: { tiktok: 'Texto TikTok #seo' },
       media_ids: [7],
-      scheduled_at: at(3, '09:30').replace('Z', '+00:00'),
+      scheduled_at: at(3, '09:30'), // en UTC («Z»): «+00:00» solo vale si es el desfase local de ese día
       campaign: 'Black Friday',
       notes: 'grabar en vertical',
     },

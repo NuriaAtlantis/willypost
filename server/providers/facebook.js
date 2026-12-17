@@ -151,7 +151,7 @@ function phaseError(s) {
 /** Marca un error de story como "publícala a mano" (el core hace el fallback a manual). */
 function storyFallback(e) {
   if (!(e instanceof ProviderError)) return e;
-  if (e.retryable || (e.auth && e.code === 190)) return e;
+  if (e.retryable || e.ambiguous || (e.auth && e.code === 190)) return e; // ambiguous: quizá ya salió, no pedir subirla a mano
   const out = new ProviderError(
     'Facebook no permite publicar esta story por API (o no hay permiso): publica esta story a mano desde la app de Facebook o Meta Business Suite.',
     { raw: e.raw, status: e.status },

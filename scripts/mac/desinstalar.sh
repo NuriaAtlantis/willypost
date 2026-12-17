@@ -71,6 +71,6 @@ echo ""
 echo "${C_GREEN}  ==================================================${C_RESET}"
 echo "${C_GREEN}   WillyPost se ha desinstalado. ¡Gracias por probarlo!${C_RESET}"
 echo "${C_GRAY}   Recuerda quitar también el permiso en cada red social si lo conectaste:${C_RESET}"
-echo "${C_GRAY}   https://nuriaatlantis.github.io/willypost/borrar-datos.html${C_RESET}"
+echo "${C_GRAY}   https://willypost.com/borrar-datos.html${C_RESET}"
 echo "${C_GREEN}  ==================================================${C_RESET}"
 WP_PAUSED=1; pause_end

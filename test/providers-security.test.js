@@ -219,8 +219,15 @@ test('oauth: conexión correcta guarda la cuenta, usa code_verifier y NO se pued
   };
   assert.equal(await oauth.handleCallback({ code: 'C', state: st }), '/#/redes?ok=tiktok');
   assert.equal(get("SELECT name FROM accounts WHERE network = 'tiktok' AND external_id = 'OID'").name, 'Ana');
+  assert.equal(pendingFor(st), undefined, 'el state se borra: no se puede volver a canjear');
+  // Una vuelta repetida (la red o el navegador la mandan dos veces) recibe el mismo resultado
+  // sin volver a canjear el código ni crear otra cuenta.
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error('no debe volver a llamar a la red'); };
   const again = await oauth.handleCallback({ code: 'C', state: st });
-  assert.match(decodeURIComponent(again), /caducado o ya se usó/);
+  assert.equal(again, '/#/redes?ok=tiktok');
+  assert.equal(calls, 0);
+  assert.equal(get("SELECT COUNT(*) AS n FROM accounts WHERE network = 'tiktok' AND external_id = 'OID'").n, 1);
 });
 
 test('oauth: un fallo interno (no de la red social) no enseña el error técnico en inglés al alumno', async () => {

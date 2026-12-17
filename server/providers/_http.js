@@ -87,6 +87,7 @@ export function ambiguousPublish(e, label) {
     { status: e.status, raw: e.raw },
   );
   out.cause = e;
+  out.ambiguous = true; // quien lo reciba no debe convertirlo en otro mensaje (p. ej. «súbela a mano»)
   return out;
 }
 

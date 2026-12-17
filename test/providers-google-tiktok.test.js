@@ -353,7 +353,7 @@ test('youtube: publish = sesión resumible → PUT por trozos (308) → lectura 
     ]);
     assert.equal(res.external_id, 'VID123');
     assert.equal(res.url, 'https://youtube.com/shorts/VID123');
-    assert.equal(res.warning, 'YouTube ha dejado el vídeo en privado porque tu proyecto de Google no está verificado.');
+    assert.equal(res.warning, 'YouTube ha dejado el vídeo en privado. Entra en YouTube Studio, mira el aviso del vídeo y, si no hay ninguno, cámbialo a Público.');
   } finally {
     Object.assign(ytTuning, saved);
   }

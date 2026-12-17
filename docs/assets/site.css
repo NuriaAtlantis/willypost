@@ -83,7 +83,7 @@ nav.main a.btn { color: #fff; margin-left: 8px; }
 /* Hero */
 .hero { padding: 70px 0 90px; background: radial-gradient(circle at 85% 0%, rgba(88,129,185,.16), rgba(88,129,185,0) 55%), #fff; overflow: hidden; }
 .hero-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
-@media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 44px; } .hero { padding: 44px 0 64px; } }
+@media (max-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; } .hero { padding: 44px 0 64px; } }
 .hero p.lead { margin-top: 22px; }
 .checks { list-style: none; padding: 0; margin: 28px 0 0; display: flex; flex-wrap: wrap; gap: 10px 22px; }
 .checks li { display: flex; align-items: center; gap: 9px; font-size: 15px; font-weight: 500; color: var(--tinta); }
@@ -94,7 +94,7 @@ nav.main a.btn { color: #fff; margin-left: 8px; }
 .mock-card { background: #fff; border: 1px solid var(--linea); border-radius: var(--r-card); box-shadow: var(--sh-card); padding: 22px; }
 .mock-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; font-weight: 700; color: var(--tinta); }
 .mock-head span { font-size: 12px; font-weight: 600; background: var(--azul-btn); color: #fff; padding: 7px 12px; border-radius: 9px; }
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .cal i { font-style: normal; font-size: 11px; font-weight: 600; color: var(--tx-2); text-align: center; padding-bottom: 2px; }
 .cal div { min-height: 62px; background: var(--fondo); border-radius: 10px; padding: 5px; display: flex; flex-direction: column; gap: 3px; font-size: 10.5px; color: var(--tx-2); }
 .cal div.off { background: transparent; }

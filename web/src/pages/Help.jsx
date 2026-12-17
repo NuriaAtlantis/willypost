@@ -6,7 +6,7 @@ import { PageHeader } from '../components/ui.jsx';
 const FAQ = [
   {
     q: '¿Por qué tiene que estar encendido mi ordenador?',
-    a: 'WillyPost vive en tu ordenador: no hay servidores de por medio y por eso es gratis y tus claves son solo tuyas. A la hora programada, WillyPost envía la publicación a la red. Si el ordenador está apagado o dormido, no puede. Cuando lo enciendas, te preguntará qué hacer con lo que se quedó sin publicar: publicar ahora, reprogramar u omitir.',
+    a: 'WillyPost vive en tu ordenador: tus publicaciones salen de él directamente hacia cada red y tus claves se guardan solo en él. Por eso es gratis y tus datos son solo tuyos. A la hora programada, WillyPost envía la publicación a la red. Si el ordenador está apagado o dormido, no puede. Cuando lo enciendas, te preguntará qué hacer con lo que se quedó sin publicar: publicar ahora, reprogramar u omitir.',
   },
   {
     q: '¿Por qué tengo que reconectar mis redes cada 30 días?',
@@ -22,15 +22,15 @@ const FAQ = [
   },
   {
     q: '¿Por qué mis vídeos de TikTok salen privados o van a la bandeja?',
-    a: 'TikTok exige que audite cada aplicación antes de permitir publicaciones públicas directas. Mientras tu app no esté auditada, WillyPost puede enviar el vídeo a tu bandeja de TikTok (lo terminas y lo publicas desde el móvil) o publicarlo como privado. Es una norma de TikTok, no de WillyPost.',
+    a: 'TikTok exige una auditoría para que una aplicación publique en abierto. Mientras la app no la tenga, la publicación directa solo funciona en privado y, si TikTok no la acepta, WillyPost manda el vídeo a tu bandeja de TikTok y te avisa: lo terminas y lo publicas desde el móvil. Es una norma de TikTok, no de WillyPost.',
   },
   {
-    q: '¿Por qué Google Business Profile pide aprobación?',
-    a: 'La API de Google Business Profile no es de uso libre: hay que solicitar el acceso a Google y esperar su aprobación (puede tardar unos días). Mientras tanto puedes usar tu ficha en modo manual. En la guía de la red te explicamos cómo pedir el acceso.',
+    q: '¿Tengo que pedirle permiso a Google para Google Business Profile?',
+    a: 'No: Google ya ha aprobado WillyPost. Solo necesitas ser propietario o administrador de tu ficha. Solo si usas tu propia app de Google (la opción avanzada) tienes que pedirle tú el acceso a su API; en la guía de la red te explicamos cómo.',
   },
   {
     q: '¿Dónde se guardan mis datos y mis claves?',
-    a: 'Solo en tu ordenador, en la carpeta de datos de WillyPost (por ejemplo %APPDATA%\\WillyPost en Windows). Nada se envía a la Academia ni a terceros. Por eso no hay “recuperar contraseña por email”: guarda bien tu código de recuperación.',
+    a: 'Solo en tu ordenador, en la carpeta de datos de WillyPost (por ejemplo %APPDATA%\\WillyPost en Windows). Nada se envía a la Academia ni a terceros: solo, al conectar o renovar una red, el código de permiso pasa un instante por auth.willypost.com, que no lo guarda. Por eso no hay “recuperar contraseña por email”: guarda bien tu código de recuperación.',
   },
   {
     q: '¿Qué hago si una publicación falla?',
@@ -42,7 +42,7 @@ export default function Help() {
   const [open, setOpen] = useState(0);
   return (
     <div>
-      <PageHeader eyebrow="Centro de ayuda" title="Preguntas" pill="frecuentes" sub="Lo que más nos preguntan los alumnos de la Academia." />
+      <PageHeader eyebrow="Centro de ayuda" title="Preguntas" pill="frecuentes" sub="Lo que más nos preguntan." />
       <div className="card help-start">
         <h3>Empieza en 3 pasos</h3>
         <ol>
@@ -67,7 +67,7 @@ export default function Help() {
           <h3>¿Sigues atascado?</h3>
           <p>Cada red tiene una guía con capturas, paso a paso (también para crear tu propia app si alguna red te la pide).</p>
           <a className="btn btn-secondary" href={DOCS_BASE} target="_blank" rel="noreferrer"><BookOpen size={18} /> Ver las guías</a>
-          <p className="mt">También puedes preguntarlo en la comunidad de la Willy SEO Academy.</p>
+          <p className="mt">Si eres alumno de la Willy SEO Academy, también puedes preguntarlo en su comunidad.</p>
           <div className="help-hint"><LifeBuoy size={18} /> Cuéntanos qué red y qué mensaje de error ves y te ayudamos.</div>
         </aside>
       </div>

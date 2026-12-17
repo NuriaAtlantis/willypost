@@ -79,7 +79,7 @@ try {
     Write-Host '  ==================================================' -ForegroundColor Green
     Write-Host '   WillyPost se ha desinstalado. ¡Gracias por probarlo!' -ForegroundColor Green
     Write-Host '   Recuerda quitar también el permiso en cada red social si lo conectaste:' -ForegroundColor Gray
-    Write-Host '   https://nuriaatlantis.github.io/willypost/borrar-datos.html' -ForegroundColor Gray
+    Write-Host '   https://willypost.com/borrar-datos.html' -ForegroundColor Gray
     Write-Host '  ==================================================' -ForegroundColor Green
     exit 0
 }
