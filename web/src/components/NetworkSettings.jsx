@@ -44,7 +44,7 @@ function Toggle({ checked, onChange, disabled, children, note }) {
 }
 
 /** Panel de TikTok: cuenta, privacidad sin valor por defecto, interacciones, contenido comercial y consentimiento. */
-export function TikTokPanel({ account, value, onChange, creator, onRetry, type, media = [] }) {
+export function TikTokPanel({ account, value, onChange, creator, onRetry, type, media = [], title, onTitle }) {
   const mode = tiktokModeOf(value);
   const photo = isPhotoType(type);
   const c = creator && creator.data;
@@ -89,6 +89,12 @@ export function TikTokPanel({ account, value, onChange, creator, onRetry, type, 
           <div className="notice info small"><Info size={16} /><div>Te llegará una notificación en la app de TikTok. Allí eliges quién puede verlo y lo publicas tú.</div></div>
         ) : (
           <>
+            {onTitle ? (
+              <Field label="Título" hint="Lo que verá la gente en TikTok. Puedes cambiarlo, con sus hashtags, antes de publicar.">
+                <textarea className="textarea tt-title" rows={3} value={title || ''} onChange={(e) => onTitle(e.target.value)}
+                  placeholder="Escribe el título de tu publicación en TikTok…" />
+              </Field>
+            ) : null}
             <Field label="¿Quién puede verlo?" hint={!value.tiktok_privacy ? 'Elige una opción: TikTok pide que la marques tú.' : null}>
               <select className="input" value={value.tiktok_privacy || ''} disabled={!c} onChange={(e) => setPrivacy(e.target.value)}
                 aria-invalid={!value.tiktok_privacy}>
@@ -152,8 +158,6 @@ export function TikTokPanel({ account, value, onChange, creator, onRetry, type, 
             </div>
 
             <Toggle checked={value.is_aigc} onChange={(v) => onChange({ is_aigc: v })}>Contenido generado con IA</Toggle>
-
-            <p className="opt-help">El texto que verá la gente es el de la pestaña <b>TikTok</b> del paso 4: puedes cambiarlo, con sus hashtags, antes de publicar.</p>
 
             <p className="consent-line">
               {branded ? (

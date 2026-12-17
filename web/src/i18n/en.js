@@ -56,6 +56,9 @@ export const EN = {
   's y tu cuenta de TikTok solo permite vídeos de hasta': 's long and your TikTok account only allows videos of up to',
   's. Recórtalo o elige otro.': 's. Trim it or choose another one.',
   'Contenido generado con IA': 'AI-generated content',
+  'Título': 'Title',
+  'Lo que verá la gente en TikTok. Puedes cambiarlo, con sus hashtags, antes de publicar.': 'What people will see on TikTok. You can edit it, hashtags included, before posting.',
+  'Escribe el título de tu publicación en TikTok…': 'Write the title of your TikTok post…',
   'El texto que verá la gente es el de la pestaña': 'The title people will see is the text in the',
   'del paso 4: puedes cambiarlo, con sus hashtags, antes de publicar.': 'tab above (step 4): you can edit it, hashtags included, before posting.',
 

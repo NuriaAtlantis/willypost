@@ -80,10 +80,8 @@
   //
   // EN_REVISION: redes cuya app ya funciona, pero la red todavía la está revisando (mientras tanto solo entran las
   // cuentas de prueba). Cuando la red apruebe la app, BORRA su línea de aquí y el aviso desaparece de su guía.
-  var EN_REVISION = {
-    meta: { quien: 'Meta' },    // Facebook e Instagram (Instagram entra a través de Facebook)
-    threads: { quien: 'Meta' }
-  };
+  // Ejemplo: meta: { quien: 'Meta' }. Meta aprobó Facebook, Instagram y Threads el 17-dic-2026.
+  var EN_REVISION = {};
   var has = function (n) { return !!(n && n.client_id); };
   var GUIDE = {
     facebook:  { label: 'Facebook', ventana: 'Facebook', review: 'meta', ok: function (n) { return has(n.meta); } },

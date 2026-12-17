@@ -556,7 +556,8 @@ function ComposerInner() {
             {activeAcc && errors.byAccount[activeAcc.id] && errors.byAccount[activeAcc.id].map((m) => <div className="field-error" key={m}>{m}</div>)}
             {apiTikTok.map((a) => (
               <TikTokPanel key={a.id} account={a} value={options[a.id] || {}} creator={creators[a.id]} onRetry={() => loadCreator(a.id)}
-                type={type} media={media} onChange={(patch) => setOptions((o) => ({ ...o, [a.id]: { ...(o[a.id] || {}), ...patch } }))} />
+                type={type} media={media} onChange={(patch) => setOptions((o) => ({ ...o, [a.id]: { ...(o[a.id] || {}), ...patch } }))}
+                title={effective(a)} onTitle={(v) => { dirty.current = true; setOverrides((o) => ({ ...o, [a.id]: v })); }} />
             ))}
             {apiYouTube.map((a) => (
               <YouTubePanel key={a.id} account={a} value={options[a.id] || {}} caption={effective(a)}
