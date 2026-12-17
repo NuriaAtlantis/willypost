@@ -24,15 +24,24 @@ export default function ClaudePage() {
   const [confirm, confirmEl] = useConfirm();
   const mode = app.claudeMode;
 
+  const [manual, setManual] = useState(false);
   const load = () => api.get('/api/claude').then(setInfo).catch((e) => { toast.error(e.message); setInfo({}); });
   useEffect(() => { load(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Mientras falte reiniciar Claude, miramos cada pocos segundos: en cuanto Claude abre WillyPost, pasa a «Conectado».
+  const dState = info?.desktop?.state;
+  useEffect(() => {
+    if (dState !== 'pending') return undefined;
+    const id = setInterval(() => { api.get('/api/claude').then(setInfo).catch(() => {}); }, 4000);
+    return () => clearInterval(id);
+  }, [dState]);
 
   const install = async () => {
     setBusy('install');
     try {
       const r = await api.post('/api/claude/install-desktop');
-      toast.success('Listo. Cierra Claude Desktop del todo y ábrelo otra vez para ver WillyPost.', 9000);
-      setInfo((i) => ({ ...i, desktopInstalled: true, desktopStale: false, desktopConfigPath: (r && r.path) || (i && i.desktopConfigPath) }));
+      toast.success('Guardado en Claude. Ahora ciérralo del todo y vuelve a abrirlo.', 9000);
+      setInfo((i) => ({ ...i, desktop: r?.desktop || i?.desktop, desktopConfigPath: r?.path || i?.desktopConfigPath }));
     } catch (e) { toast.error(e.message); } finally { setBusy(''); }
   };
   const genToken = async () => {
@@ -53,7 +62,12 @@ export default function ClaudePage() {
   // Si acabas de generar el token, lo ponemos ya dentro del comando para que solo tengas que copiarlo.
   const codeCmd = info.claudeCodeCommand ? (token ? info.claudeCodeCommand.replace('<TU_TOKEN>', token) : info.claudeCodeCommand) : '';
   const needsToken = !!info.claudeCodeCommand && !token && info.claudeCodeCommand.includes('<TU_TOKEN>');
-  const mcpJson = info.mcp ? JSON.stringify({ mcpServers: { willypost: info.mcp } }, null, 2) : '';
+  // Si ya has generado el token, el bloque para pegar a mano lo lleva dentro.
+  const mcpBlock = info.mcp ? (token ? { ...info.mcp, env: { ...info.mcp.env, WILLYPOST_TOKEN: token } } : info.mcp) : null;
+  const mcpJson = mcpBlock ? JSON.stringify({ mcpServers: { willypost: mcpBlock } }, null, 2) : '';
+  const d = info.desktop || { state: info.desktopInstalled ? 'connected' : 'none' };
+  const lastUsed = d.lastUsed ? new Date(d.lastUsed).toLocaleString(undefined, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : '';
+  const fixNeeded = ['moved', 'bad_token', 'bad_program', 'bad_url'].includes(d.state);
 
   return (
     <div>
@@ -85,11 +99,42 @@ export default function ClaudePage() {
       <div className="two-col">
         <section className="card">
           <div className="set-head"><IconBox icon={Monitor} /><div><h3>Claude Desktop</h3><p>La forma más fácil para empezar.</p></div>
-            {info.desktopInstalled ? <Badge tone="green" icon={Check}>Conectado</Badge> : info.desktopStale ? <Badge tone="amber">Hay que reconectar</Badge> : null}</div>
-          <p>Pulsa el botón y WillyPost se añade solo a la configuración de Claude Desktop. Después, cierra Claude Desktop del todo y vuelve a abrirlo.</p>
-          {info.desktopStale ? <p className="muted">Claude Desktop tiene guardada una conexión antigua de WillyPost que ya no funciona (por ejemplo, porque desconectaste Claude o reinstalaste WillyPost). Pulsa el botón para arreglarla.</p> : null}
-          <Button icon={Bot} loading={busy === 'install'} onClick={install}>{info.desktopInstalled || info.desktopStale ? 'Volver a conectar con Claude Desktop' : 'Conectar con Claude Desktop'}</Button>
+            {d.state === 'connected' ? <Badge tone="green" icon={Check}>Conectado</Badge>
+              : d.state === 'pending' ? <Badge tone="amber">Falta un paso</Badge>
+                : fixNeeded ? <Badge tone="amber">Hay que reconectar</Badge> : null}</div>
+          {d.state === 'connected' ? (
+            <p>Comprobado: Claude ha abierto WillyPost con tu token. Última vez: <b>{lastUsed}</b>. Ya puedes pedirle campañas.</p>
+          ) : d.state === 'pending' ? (
+            <div className="notice warn"><div>
+              <b>Ya está guardado en Claude. Falta reiniciarlo:</b>
+              <p>Cierra Claude del todo (también desde el icono que hay junto al reloj: clic derecho → Salir) y vuelve a abrirlo. Esta página pondrá «Conectado» sola en cuanto Claude abra WillyPost.</p>
+              <p className="muted">¿Ya lo has hecho y sigue igual? WillyPost tiene que estar abierto cuando abres Claude. Si aun así no cambia, usa el plan B de abajo.</p>
+            </div></div>
+          ) : d.state === 'moved' ? (
+            <p className="muted">La conexión que hiciste antes se guardó en un sitio que la versión actual de Claude ya no lee. Pulsa el botón y quedará en el sitio correcto.</p>
+          ) : d.state === 'bad_token' ? (
+            <p className="muted">Claude tiene guardado un token de WillyPost que ya no vale (por ejemplo, porque pulsaste «Desconectar Claude» o reinstalaste WillyPost). Pulsa el botón para darle uno nuevo.</p>
+          ) : d.state === 'bad_program' ? (
+            <p className="muted">La conexión guardada en Claude apunta a una carpeta de WillyPost que ya no existe (WillyPost se ha movido o actualizado). Pulsa el botón para arreglarla.</p>
+          ) : d.state === 'bad_url' ? (
+            <p className="muted">La conexión guardada en Claude apunta a otra dirección de WillyPost. Pulsa el botón para arreglarla.</p>
+          ) : (
+            <p>Pulsa el botón y WillyPost se añade solo a la configuración de Claude. Después, cierra Claude del todo y vuelve a abrirlo.</p>
+          )}
+          <Button icon={Bot} loading={busy === 'install'} onClick={install}>{d.state === 'none' ? 'Conectar con Claude Desktop' : 'Volver a conectar con Claude Desktop'}</Button>
           {info.desktopConfigPath ? <small className="muted block mt">Archivo de configuración: <code>{info.desktopConfigPath}</code></small> : null}
+          <div className="mt">
+            <Button variant="ghost" size="sm" onClick={() => setManual((v) => !v)}>{manual ? <ChevronUp size={16} /> : <ChevronDown size={16} />} Plan B: hacerlo a mano</Button>
+            {manual && (
+              <ol className="mt">
+                <li>{token ? 'Copia este bloque (ya lleva tu token):' : <>Pulsa <b>Generar mi token</b> y copia el bloque que aparece.</>}
+                  {!token ? <div className="mt"><Button variant="secondary" size="sm" icon={KeyRound} loading={busy === 'token'} onClick={genToken}>Generar mi token</Button></div>
+                    : <div className="code-box block mt"><pre>{mcpJson}</pre><CopyButton text={mcpJson} /></div>}</li>
+                <li>En Claude: <b>Ajustes → Desarrollador → Editar configuración</b>. Se abre el archivo de configuración correcto.</li>
+                <li>Si el archivo está vacío, pega el bloque entero. Si ya tiene <code>mcpServers</code>, pega solo la parte de <code>willypost</code> dentro. Guarda, cierra Claude del todo y vuelve a abrirlo.</li>
+              </ol>
+            )}
+          </div>
         </section>
 
         <section className="card">
@@ -104,6 +149,7 @@ export default function ClaudePage() {
             <>
               <div className="code-box"><code>{codeCmd}</code><CopyButton text={codeCmd} /></div>
               {token ? <small className="muted">Este comando ya lleva tu token. Cópialo ahora: por seguridad no volveré a mostrarlo.</small> : null}
+              <small className="muted block mt">Funciona igual en PowerShell (la ventana que abre Windows), en el Símbolo del sistema y en el Terminal del Mac. Para comprobarlo, escribe <code>claude mcp list</code>: junto a willypost debe poner «Connected».</small>
             </>
           ) : <p className="muted">Cargando…</p>}
         </section>

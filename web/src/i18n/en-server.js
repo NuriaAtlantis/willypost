@@ -222,7 +222,7 @@ export const EN_SERVER = {
   'Ponle un nombre a la campaña.': 'Give the campaign a name.',
   'El nombre de la campaña es demasiado largo.': 'The campaign name is too long.',
   'Pon un nombre y el texto.': 'Enter a name and the text.',
-  'Listo. Cierra Claude Desktop del todo (también de la bandeja del sistema) y vuelve a abrirlo.': 'Done. Quit Claude Desktop completely (from the system tray too) and open it again.',
+  'Guardado. Ahora cierra Claude del todo (también desde el icono junto al reloj) y vuelve a abrirlo.': 'Saved. Now quit Claude completely (also from the icon next to the clock) and open it again.',
   'Petición bloqueada por seguridad.': 'Request blocked for security.',
   'Los datos enviados son demasiado grandes.': 'The data sent is too large.',
   'No queda espacio en el disco del ordenador. Libera espacio y vuelve a intentarlo.': 'There is no space left on the disk. Free up some space and try again.',

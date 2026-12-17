@@ -84,11 +84,17 @@ export function publicUser(u) {
 export function userFromRequest(req) {
   const auth = req.headers.authorization || '';
   if (auth.startsWith('Bearer ')) {
-    const row = get(
-      'SELECT u.* FROM api_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?',
-      sha256(auth.slice(7).trim()),
-    );
-    if (row) req.viaApiToken = true;
+    const hash = sha256(auth.slice(7).trim());
+    const row = get('SELECT u.* FROM api_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ?', hash);
+    if (row) {
+      req.viaApiToken = true;
+      // Apunta cuándo se usó la llave (como mucho una vez por minuto): así sabemos que Claude ha entrado de verdad.
+      const ts = now();
+      const minuteAgo = new Date(Date.now() - 60_000).toISOString();
+      try {
+        run('UPDATE api_tokens SET last_used_at = ? WHERE token_hash = ? AND (last_used_at IS NULL OR last_used_at < ?)', ts, hash, minuteAgo);
+      } catch { /* no es grave: solo sirve para el estado «Conectado» */ }
+    }
     return row || null;
   }
   const token = readCookie(req, COOKIE);

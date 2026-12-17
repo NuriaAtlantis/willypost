@@ -937,3 +937,11 @@ process.on('uncaughtException', (e) => console.error('[willypost-mcp] uncaughtEx
 const transport = new StdioServerTransport();
 await server.connect(transport);
 console.error(`[willypost-mcp] listo · API ${BASE} · token ${TOKEN ? 'configurado' : 'NO configurado'}`);
+
+// Saludo a WillyPost nada más arrancar: así la página Claude de WillyPost puede decir «Conectado» con la
+// certeza de que Claude ha abierto el conector con una llave válida. Si WillyPost está cerrado no pasa nada.
+if (TOKEN) {
+  api('GET', '/api/claude/hello', { timeout: 8000 })
+    .then(() => console.error('[willypost-mcp] WillyPost ha reconocido la llave'))
+    .catch((e) => console.error(`[willypost-mcp] aviso al arrancar: ${e.message}`));
+}

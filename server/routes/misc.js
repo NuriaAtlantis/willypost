@@ -88,27 +88,65 @@ miscRouter.post('/api/notifications/read-all', requireAuth, (req, res) => {
 const MCP_SCRIPT = path.join(ROOT, 'mcp', 'server.js');
 const MCP_ARGS = ['--disable-warning=ExperimentalWarning', MCP_SCRIPT];
 
-function desktopConfigPaths() {
+const DESKTOP_CONFIG = 'claude_desktop_config.json';
+
+const safeReaddir = (dir) => { try { return fs.readdirSync(dir); } catch { return []; } };
+const isDir = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
+// Cuando Claude se muda a su carpeta nueva deja en la vieja un archivo ".user-data-left.<perfil>": esa ya no la lee.
+const abandoned = (dir) => safeReaddir(dir).some((f) => f.startsWith('.user-data-left.'));
+
+/**
+ * Dónde guarda Claude Desktop su configuración.
+ * - Versión actual (Windows): %LOCALAPPDATA%\Claude-Data\<perfil>\claude_desktop_config.json (tanto la de la
+ *   Microsoft Store como la normal). Es la que abre «Ajustes → Desarrollador → Editar configuración».
+ * - Versiones antiguas: %APPDATA%\Claude\ o, la de la Microsoft Store, Packages\Claude_*\LocalCache\Roaming\Claude\.
+ *   Si existe la carpeta nueva, la antigua ya no se lee aunque siga ahí.
+ * Devuelve { active: archivos que lee Claude, old: archivos antiguos que ya no lee }.
+ */
+export function desktopConfigLocations() {
   const home = os.homedir();
+  let dataRoot; let legacy;
   if (process.platform === 'win32') {
+    const local = process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
     const roaming = process.env.APPDATA || path.join(home, 'AppData', 'Roaming');
-    const out = [path.join(roaming, 'Claude', 'claude_desktop_config.json')];
-    const pkgs = path.join(process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local'), 'Packages');
-    try {
-      for (const d of fs.readdirSync(pkgs)) {
-        if (/^Claude_/i.test(d)) out.push(path.join(pkgs, d, 'LocalCache', 'Roaming', 'Claude', 'claude_desktop_config.json'));
-      }
-    } catch { /* no hay versión de la Microsoft Store */ }
-    return out;
+    dataRoot = path.join(local, 'Claude-Data');
+    legacy = [path.join(roaming, 'Claude')];
+    for (const d of safeReaddir(path.join(local, 'Packages'))) {
+      if (/^Claude_/i.test(d)) legacy.push(path.join(local, 'Packages', d, 'LocalCache', 'Roaming', 'Claude'));
+    }
+  } else if (process.platform === 'darwin') {
+    const sup = path.join(home, 'Library', 'Application Support');
+    dataRoot = path.join(sup, 'Claude-Data');
+    legacy = [path.join(sup, 'Claude')];
+  } else {
+    dataRoot = path.join(home, '.config', 'Claude-Data');
+    legacy = [path.join(home, '.config', 'Claude')];
   }
-  if (process.platform === 'darwin') return [path.join(home, 'Library', 'Application Support', 'Claude', 'claude_desktop_config.json')];
-  return [path.join(home, '.config', 'Claude', 'claude_desktop_config.json')];
+  // Perfiles de la versión actual: subcarpetas de Claude-Data con datos de Claude dentro.
+  const profiles = safeReaddir(dataRoot)
+    .map((d) => path.join(dataRoot, d))
+    .filter((d) => isDir(d) && !abandoned(d)
+      && ['config.json', DESKTOP_CONFIG, 'Local State'].some((f) => fs.existsSync(path.join(d, f))));
+  const legacyLive = legacy.filter((d) => isDir(d) && !abandoned(d));
+  const activeDirs = profiles.length ? profiles : (legacyLive.length ? legacyLive : [legacy[0]]);
+  const oldDirs = legacy.filter((d) => isDir(d) && !activeDirs.includes(d));
+  return {
+    active: activeDirs.map((d) => path.join(d, DESKTOP_CONFIG)),
+    old: oldDirs.map((d) => path.join(d, DESKTOP_CONFIG)),
+  };
 }
 
-const q = (s) => (/[\s"]/.test(s) ? `"${s.replace(/"/g, '\\"')}"` : s);
+// Comillas dobles: valen igual en PowerShell, en el Símbolo del sistema (cmd) y en el Terminal del Mac. Las rutas de
+// Windows van siempre entre comillas: sin ellas, Git Bash se come las barras «\».
+const q = (s) => (/[\s"'\\&()<>|;,^$`]/.test(s) ? `"${s.replace(/"/g, '\\"')}"` : s);
 
+/**
+ * Comando para Claude Code. Sin "--" ni argumentos que empiecen por guion: PowerShell (la ventana que abre
+ * Windows por defecto) se come el "--" al llamar a claude.ps1 y el comando fallaba con «unknown option».
+ * Los -e van antes de --scope para que --scope cierre la lista de variables.
+ */
 function claudeCodeCommand(token) {
-  return `claude mcp add willypost --scope user -e WILLYPOST_TOKEN=${token} -e WILLYPOST_URL=${APP_URL} -- ${q(process.execPath)} ${MCP_ARGS.map(q).join(' ')}`;
+  return `claude mcp add -e WILLYPOST_TOKEN=${token} -e WILLYPOST_URL=${APP_URL} --scope user willypost ${q(process.execPath)} ${q(MCP_SCRIPT)}`;
 }
 
 function newApiToken(userId, label) {
@@ -166,24 +204,56 @@ export function installInDesktopConfig(p, entry) {
   writeFileAtomic(p, `${JSON.stringify(cfg, null, 2)}\n`);
 }
 
+const sameUrl = (a, b) => String(a || '').replace(/\/+$/, '').replace('//localhost:', '//127.0.0.1:')
+  === String(b || '').replace(/\/+$/, '').replace('//localhost:', '//127.0.0.1:');
+
+/**
+ * Estado REAL de la conexión con Claude Desktop. Solo es "connected" cuando el conector de WillyPost, arrancado
+ * por Claude con la llave que hay en su configuración, ha llegado a hablar con WillyPost.
+ *   none        → no está en la configuración que lee Claude.
+ *   moved       → solo está en una carpeta antigua que la versión actual de Claude ya no lee.
+ *   bad_token   → la llave guardada en Claude ya no vale (Desconectar Claude, reinstalación u otra cuenta).
+ *   bad_program → apunta a un programa o a una carpeta de WillyPost que ya no existe.
+ *   bad_url     → apunta a otra dirección de WillyPost (por ejemplo, se cambió el puerto).
+ *   pending     → todo bien guardado, pero Claude aún no lo ha abierto (falta cerrar y abrir Claude).
+ *   connected   → comprobado: Claude ha abierto WillyPost con esa llave (lastUsed = última vez).
+ */
+export function desktopStatus(userId) {
+  const { active, old } = desktopConfigLocations();
+  const found = active.map((p) => ({ p, e: readJson(p)?.mcpServers?.willypost })).find((x) => x.e);
+  if (!found) {
+    const inOld = old.some((p) => readJson(p)?.mcpServers?.willypost);
+    return { state: inOld ? 'moved' : 'none', path: active[0] };
+  }
+  const { p, e } = found;
+  const t = e?.env?.WILLYPOST_TOKEN;
+  const row = typeof t === 'string'
+    ? get('SELECT created_at, last_used_at FROM api_tokens WHERE user_id = ? AND token_hash = ?', userId, sha256(t))
+    : null;
+  if (!row) return { state: 'bad_token', path: p };
+  const script = (Array.isArray(e.args) ? e.args : []).find((a) => /server\.js$/i.test(String(a)));
+  if (!e.command || !fs.existsSync(e.command) || !script || !fs.existsSync(script)) return { state: 'bad_program', path: p };
+  if (!sameUrl(e.env?.WILLYPOST_URL, APP_URL)) return { state: 'bad_url', path: p };
+  if (!row.last_used_at) return { state: 'pending', path: p, since: row.created_at };
+  return { state: 'connected', path: p, lastUsed: row.last_used_at };
+}
+
 miscRouter.get('/api/claude', requireAuth, (req, res) => {
-  const paths = desktopConfigPaths();
-  const entries = paths.map((p) => readJson(p)?.mcpServers?.willypost).filter(Boolean);
-  // "Conectado" solo si el token que tiene Claude Desktop sigue siendo válido para esta cuenta. Si el token
-  // se revocó (Desconectar Claude), se reinstaló WillyPost o es de otra cuenta, Claude no podrá entrar.
-  const tokenOk = (e) => {
-    const t = e?.env?.WILLYPOST_TOKEN;
-    return typeof t === 'string' && !!get('SELECT id FROM api_tokens WHERE user_id = ? AND token_hash = ?', req.user.id, sha256(t));
-  };
-  const installed = entries.some(tokenOk);
+  const desktop = desktopStatus(req.user.id);
   res.json({
     hasToken: get('SELECT COUNT(*) AS n FROM api_tokens WHERE user_id = ?', req.user.id).n > 0,
     mcp: { command: process.execPath, args: MCP_ARGS, env: { WILLYPOST_URL: APP_URL, WILLYPOST_TOKEN: '<TU_TOKEN>' } },
     claudeCodeCommand: claudeCodeCommand('<TU_TOKEN>'),
-    desktopConfigPath: paths.find((p) => fs.existsSync(path.dirname(p))) || paths[0],
-    desktopInstalled: installed,
-    desktopStale: !installed && entries.length > 0,
+    desktop,
+    desktopConfigPath: desktop.path,
+    desktopInstalled: desktop.state === 'connected',
+    desktopStale: ['moved', 'bad_token', 'bad_program', 'bad_url'].includes(desktop.state),
   });
+});
+
+// El conector de Claude llama aquí nada más arrancar: así WillyPost sabe que Claude lo ha abierto de verdad.
+miscRouter.get('/api/claude/hello', requireAuth, (req, res) => {
+  res.json({ ok: true, name: req.user.name });
 });
 
 miscRouter.post('/api/claude/token', requireSession, (req, res) => {
@@ -196,9 +266,8 @@ miscRouter.post('/api/claude/token', requireSession, (req, res) => {
 });
 
 miscRouter.post('/api/claude/install-desktop', requireSession, (req, res) => {
-  const all_ = desktopConfigPaths();
-  let targets = all_.filter((p) => fs.existsSync(path.dirname(p)));
-  if (!targets.length) targets = [all_[0]];
+  // Solo los archivos que lee la versión instalada de Claude (las carpetas antiguas no se tocan).
+  const targets = desktopConfigLocations().active;
   const token = newApiToken(req.user.id, 'Claude Desktop');
   const entry = { command: process.execPath, args: MCP_ARGS, env: { WILLYPOST_URL: APP_URL, WILLYPOST_TOKEN: token } };
   const written = [];
@@ -215,7 +284,7 @@ miscRouter.post('/api/claude/install-desktop', requireSession, (req, res) => {
   }
   // Los tokens de instalaciones anteriores ya no los usa nadie: los revocamos.
   run(`DELETE FROM api_tokens WHERE user_id = ? AND label = 'Claude Desktop' AND token_hash <> ?`, req.user.id, sha256(token));
-  res.json({ ok: true, path: written[0], paths: written, message: 'Listo. Cierra Claude Desktop del todo (también de la bandeja del sistema) y vuelve a abrirlo.' });
+  res.json({ ok: true, path: written[0], paths: written, desktop: desktopStatus(req.user.id), message: 'Guardado. Ahora cierra Claude del todo (también desde el icono junto al reloj) y vuelve a abrirlo.' });
 });
 
 // Revoca todos los tokens de Claude (por ejemplo, si has compartido uno sin querer).

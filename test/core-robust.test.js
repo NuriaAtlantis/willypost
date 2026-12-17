@@ -436,9 +436,30 @@ test('Claude Desktop: crea la carpeta si no existe', async () => {
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(path.resolve(r.body.path), path.resolve(desktopCfg));
   const cfg = JSON.parse(fs.readFileSync(desktopCfg, 'utf8'));
-  assert.ok(cfg.mcpServers.willypost.env.WILLYPOST_TOKEN.startsWith('wp_'));
-  const st = await api('GET', '/api/claude');
+  const tk = cfg.mcpServers.willypost.env.WILLYPOST_TOKEN;
+  assert.ok(tk.startsWith('wp_'));
+  assert.ok(!cfg.mcpServers.willypost.args.includes('--'));
+  // Guardado, pero Claude aún no lo ha abierto: NO puede decir «Conectado».
+  let st = await api('GET', '/api/claude');
+  assert.equal(st.body.desktop.state, 'pending');
+  assert.equal(st.body.desktopInstalled, false);
+  // Claude arranca el conector y este saluda a WillyPost con esa llave: ahora sí, comprobado.
+  const hello = await fetch(`${BASE}/api/claude/hello`, { headers: { Authorization: `Bearer ${tk}` } });
+  assert.equal(hello.status, 200);
+  st = await api('GET', '/api/claude');
+  assert.equal(st.body.desktop.state, 'connected');
   assert.equal(st.body.desktopInstalled, true);
+  assert.ok(st.body.desktop.lastUsed);
+});
+
+test('Claude Code: el comando no lleva "--" ni opciones que PowerShell rompa', async () => {
+  const r = await api('POST', '/api/claude/token');
+  assert.equal(r.status, 200);
+  const cmd = r.body.claudeCodeCommand;
+  assert.match(cmd, /^claude mcp add -e WILLYPOST_TOKEN=wp_[0-9a-f]+ -e WILLYPOST_URL=\S+ --scope user willypost /);
+  assert.ok(!/\s--\s/.test(cmd), cmd);
+  assert.ok(!cmd.includes('--disable-warning'), cmd);
+  assert.ok(cmd.trim().endsWith(`server.js"`) || cmd.trim().endsWith('server.js'), cmd);
 });
 
 test('Claude Desktop: respeta lo que había (con BOM del Bloc de notas), hace copia y revoca el token anterior', async () => {
@@ -483,6 +504,66 @@ test('Claude Desktop: si el JSON está roto NO lo toca y explica qué hacer', as
   fs.writeFileSync(desktopCfg, '[1,2]', 'utf8');
   r = await api('POST', '/api/claude/install-desktop');
   assert.equal(r.status, 409);
+});
+
+test('Claude Desktop actual (carpeta Claude-Data): avisa de la conexión vieja, guarda en el sitio nuevo y detecta llaves y rutas malas', async () => {
+  // Como en un Windows con la versión actual de Claude: la carpeta antigua tiene la marca de mudanza y una
+  // conexión de WillyPost que ya no se lee; la buena es %LOCALAPPDATA%\Claude-Data\<perfil>\.
+  const prof = path.join(localAppData, 'Claude-Data', 'claude_prueba');
+  fs.mkdirSync(prof, { recursive: true });
+  fs.writeFileSync(path.join(prof, 'config.json'), '{}');
+  const newCfg = path.join(prof, 'claude_desktop_config.json');
+  const existing = { mcpServers: { otro: { command: 'npx', args: ['-y', 'otro'] } }, preferences: { tema: 'oscuro' }, coworkUserFilesPath: 'C:\\x' };
+  fs.writeFileSync(newCfg, JSON.stringify(existing, null, 2));
+  fs.writeFileSync(desktopCfg, JSON.stringify({ mcpServers: { willypost: { command: process.execPath, args: ['x'], env: {} } } }));
+  fs.writeFileSync(path.join(path.dirname(desktopCfg), '.user-data-left.claude_prueba'), '');
+  const oldText = fs.readFileSync(desktopCfg, 'utf8');
+  try {
+    let st = await api('GET', '/api/claude');
+    assert.equal(st.body.desktop.state, 'moved');
+    assert.equal(path.resolve(st.body.desktopConfigPath), path.resolve(newCfg));
+
+    const r = await api('POST', '/api/claude/install-desktop');
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.deepEqual(r.body.paths.map((p) => path.resolve(p)), [path.resolve(newCfg)]);
+    const cfg = JSON.parse(fs.readFileSync(newCfg, 'utf8'));
+    assert.deepEqual(cfg.mcpServers.otro, existing.mcpServers.otro);
+    assert.deepEqual(cfg.preferences, existing.preferences);
+    assert.equal(cfg.coworkUserFilesPath, existing.coworkUserFilesPath);
+    assert.equal(fs.readFileSync(desktopCfg, 'utf8'), oldText, 'la carpeta antigua no se toca');
+    st = await api('GET', '/api/claude');
+    assert.equal(st.body.desktop.state, 'pending');
+
+    // Programa que ya no existe (WillyPost movido) → bad_program.
+    const moved = JSON.parse(JSON.stringify(cfg));
+    moved.mcpServers.willypost.args = [path.join(tmp, 'no-existe', 'mcp', 'server.js')];
+    fs.writeFileSync(newCfg, JSON.stringify(moved));
+    st = await api('GET', '/api/claude');
+    assert.equal(st.body.desktop.state, 'bad_program');
+    // Otra dirección de WillyPost → bad_url.
+    const otherUrl = JSON.parse(JSON.stringify(cfg));
+    otherUrl.mcpServers.willypost.env.WILLYPOST_URL = 'http://localhost:9999';
+    fs.writeFileSync(newCfg, JSON.stringify(otherUrl));
+    st = await api('GET', '/api/claude');
+    assert.equal(st.body.desktop.state, 'bad_url');
+    // Llave anulada con «Desconectar Claude» → bad_token, nunca «Conectado».
+    fs.writeFileSync(newCfg, JSON.stringify(cfg));
+    await fetch(`${BASE}/api/claude/hello`, { headers: { Authorization: `Bearer ${cfg.mcpServers.willypost.env.WILLYPOST_TOKEN}` } });
+    st = await api('GET', '/api/claude');
+    assert.equal(st.body.desktop.state, 'connected');
+    const saved = token;
+    const del = await api('DELETE', '/api/claude/token');
+    assert.equal(del.status, 200);
+    st = await api('GET', '/api/claude');
+    assert.equal(st.body.desktop.state, 'bad_token');
+    assert.equal(st.body.desktopInstalled, false);
+    // El resto de pruebas usan su propio token: lo recreamos.
+    const nt = await api('POST', '/api/claude/token');
+    token = nt.body.token || saved;
+  } finally {
+    fs.rmSync(path.join(localAppData, 'Claude-Data'), { recursive: true, force: true });
+    fs.rmSync(path.join(path.dirname(desktopCfg), '.user-data-left.claude_prueba'), { force: true });
+  }
 });
 
 // ---------- Reinicio: cierre a mitad de publicación y ordenador apagado ----------

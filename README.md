@@ -96,7 +96,7 @@ Ojo: **cada 30 días hay que reconectar cada red** (un clic en Redes → Reconec
 
 ## Conecta Claude
 
-Dentro de WillyPost, abre **Claude** y pulsa **Conectar con Claude Desktop** (o copia el comando para Claude Code). Después, reinicia Claude y pídele, por ejemplo:
+Dentro de WillyPost, abre **Claude** y pulsa **Conectar con Claude Desktop** (o copia el comando para Claude Code, que vale en PowerShell, en el Símbolo del sistema y en el Terminal del Mac). Después, reinicia Claude: la tarjeta pasará a «Conectado» cuando WillyPost compruebe que Claude ha entrado de verdad. Y pídele, por ejemplo:
 
 > *“Hazme una campaña de Black Friday de 2 semanas para Instagram y TikTok.”*
 

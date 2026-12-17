@@ -158,6 +158,8 @@ const MIGRATIONS = [
   `,
   // v2: duración de los vídeos (segundos), para validar límites de cada red.
   (d) => addColumnIfMissing(d, 'media', 'duration', 'REAL'),
+  // v3: última vez que se usó cada llave de Claude (para decir «Conectado» solo cuando Claude ha entrado de verdad).
+  (d) => { if (columnsOf(d, 'api_tokens').length) addColumnIfMissing(d, 'api_tokens', 'last_used_at', 'TEXT'); },
 ];
 
 const columnsOf = (d, table) => d.prepare(`PRAGMA table_info("${table}")`).all().map((c) => c.name);

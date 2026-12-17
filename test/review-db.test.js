@@ -56,7 +56,7 @@ test('instalación muy antigua (tablas sin número de versión y sin columnas nu
   `);
   assert.equal(version(d), 0);
   const r = migrate(d, file);
-  assert.equal(version(d), 2);
+  assert.equal(version(d), 3);
   for (const c of ['warning', 'next_attempt_at', 'caption_override', 'options', 'external_id', 'updated_at']) assert.ok(cols(d, 'post_targets').includes(c), c);
   for (const c of ['scheduled_at', 'created_by', 'campaign_id', 'notes']) assert.ok(cols(d, 'posts').includes(c), c);
   assert.ok(cols(d, 'media').includes('duration'));
@@ -92,7 +92,7 @@ test('versión 1 (antes de la duración de vídeos) pasa a la 2; si la columna y
     INSERT INTO media (user_id, filename, mime, kind, created_at) VALUES (1, 'v.mp4', 'video/mp4', 'video', 'x');
     PRAGMA user_version = 1;`);
   migrate(d, file);
-  assert.equal(version(d), 2);
+  assert.equal(version(d), 3);
   assert.ok(cols(d, 'media').includes('duration'));
   assert.equal(d.prepare('SELECT filename FROM media').get().filename, 'v.mp4');
 
@@ -101,7 +101,7 @@ test('versión 1 (antes de la duración de vídeos) pasa a la 2; si la columna y
     mime TEXT NOT NULL, kind TEXT NOT NULL, size INTEGER, width INTEGER, height INTEGER, created_at TEXT NOT NULL, duration REAL);
     PRAGMA user_version = 1;`);
   migrate(d2, f2);
-  assert.equal(version(d2), 2);
+  assert.equal(version(d2), 3);
 });
 
 test('fechas guardadas en otro formato se pasan a ISO UTC (si no, el programador compararía mal la hora)', () => {
