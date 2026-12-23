@@ -205,7 +205,7 @@ test('tiktok: modo directo con app sin auditar cae a la bandeja con aviso', asyn
     account: { access_token: 't', meta: {} }, creds: {}, type: 'reel', caption: 'c',
     media: [{ path: file, mime: 'video/mp4', kind: 'video' }], options: { tiktok_mode: 'direct', tiktok_privacy: 'SELF_ONLY' }, ctx,
   });
-  assert.match(res.warning, /no está auditada/);
+  assert.match(res.warning, /está en tu bandeja/);
   assert.match(res.warning, /bandeja/);
   assert.ok(calls.some((c) => c.url.endsWith('/inbox/video/init/')));
 });
