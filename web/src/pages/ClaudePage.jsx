@@ -10,7 +10,7 @@ const EXAMPLES = [
   'Mira mi calendario y dime qué huecos libres tengo esta semana en Instagram.',
   'Escribe 5 posts para LinkedIn sobre errores típicos de SEO local y prográmalos a las 9:00 de lunes a viernes.',
   'Convierte este texto en versiones para Instagram, Facebook y Threads, con hashtags solo en Instagram.',
-  'Prepárame un carrusel de 6 imágenes con consejos para mi negocio y déjalo como borrador.',
+  'Sube la carpeta con mis 6 fotos (te paso la ruta) y prepárame un carrusel con consejos para mi negocio, como borrador.',
   'Reorganiza la próxima semana para que no haya más de 1 publicación al día en cada red.',
 ];
 
