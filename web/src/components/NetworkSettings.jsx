@@ -18,7 +18,7 @@ export const COMMERCIAL_HINT = 'Tienes que indicar si tu contenido te promociona
 const BRANDED_PRIVATE_HINT = 'La visibilidad del contenido de marca no puede ser privada.';
 
 export const isPhotoType = (type) => type === 'post' || type === 'carousel';
-export const tiktokModeOf = (value) => (value && value.tiktok_mode) || 'direct';
+export const tiktokModeOf = (value) => (value && value.tiktok_mode) || 'inbox';
 
 /** Lo que impide publicar en TikTok ahora mismo (para desactivar botones). */
 export function tiktokBlockers({ value = {}, creator, type, media = [] }) {
