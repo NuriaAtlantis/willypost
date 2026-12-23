@@ -501,7 +501,7 @@ export const EN = {
   'Mira mi calendario y dime qué huecos libres tengo esta semana en Instagram.': 'Look at my calendar and tell me which slots I have free this week on Instagram.',
   'Escribe 5 posts para LinkedIn sobre errores típicos de SEO local y prográmalos a las 9:00 de lunes a viernes.': 'Write 5 LinkedIn posts about common local SEO mistakes and schedule them at 9:00, Monday to Friday.',
   'Convierte este texto en versiones para Instagram, Facebook y Threads, con hashtags solo en Instagram.': 'Turn this text into versions for Instagram, Facebook and Threads, with hashtags only on Instagram.',
-  'Prepárame un carrusel de 6 imágenes con consejos para mi negocio y déjalo como borrador.': 'Prepare a 6-image carousel with tips for my business and leave it as a draft.',
+  'Sube la carpeta con mis 6 fotos (te paso la ruta) y prepárame un carrusel con consejos para mi negocio, como borrador.': 'Upload the folder with my 6 photos (I’ll give you the path) and prepare a carousel with tips for my business, as a draft.',
   'Reorganiza la próxima semana para que no haya más de 1 publicación al día en cada red.': "Reorganise next week so there's no more than 1 post a day on each network.",
   'Listo. Cierra Claude Desktop del todo y ábrelo otra vez para ver WillyPost.': 'Done. Quit Claude Desktop completely and open it again to see WillyPost.',
   '¿Desconectar Claude?': 'Disconnect Claude?',

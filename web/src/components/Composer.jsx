@@ -212,7 +212,9 @@ function ComposerInner() {
   // ----- Medios -----
   // El máximo sale de las capacidades que manda el servidor para cada red (sin tope fijo en la interfaz).
   const anyCarouselMax = Math.max(10, ...app.networks.map((n) => (n.limits && n.limits.carouselMax) || 0));
-  const carouselMax = selected.length ? Math.min(...selected.map((a) => (netOf(a)?.limits?.carouselMax) || 10)) : anyCarouselMax;
+  // Las redes que no admiten carrusel (Google, TikTok…) van en modo manual: no deben limitar a las demás.
+  const carouselNets = selected.filter((a) => netOf(a)?.supports?.carousel !== false);
+  const carouselMax = carouselNets.length ? Math.min(...carouselNets.map((a) => (netOf(a)?.limits?.carouselMax) || 10)) : anyCarouselMax;
   const maxMedia = type === 'carousel' ? carouselMax : 1;
   const addMedia = (list) => setMedia((m) => {
     const ids = new Set(m.map((x) => x.id));
