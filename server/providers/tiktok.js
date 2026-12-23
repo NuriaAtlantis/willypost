@@ -84,7 +84,7 @@ const ERR = {
   spam_risk_user_banned_from_posting: ['TikTok no te deja publicar ahora mismo (cuenta restringida).', {}],
   reached_active_user_cap: ['Tu app de TikTok ha llegado al límite diario de usuarios que publican. Inténtalo mañana.', {}],
   unaudited_client_can_only_post_to_private_accounts: [
-    'Tu app de TikTok aún no está auditada: solo puede publicar si tu cuenta de TikTok es privada. Usa el modo "bandeja" o pon tu cuenta en privado.',
+    'TikTok todavía no permite que WillyPost publique directamente. Edita la publicación y elige «Dejarlo en mi bandeja de TikTok y terminarlo yo en la app».',
     {},
   ],
   url_ownership_unverified: ['TikTok no puede leer el vídeo desde esa dirección (dominio sin verificar).', {}],
@@ -497,7 +497,7 @@ export default {
           log('TikTok: app sin auditar, cambiando a modo bandeja');
           mode = 'inbox';
           privacy = null;
-          warns.push('Tu app de TikTok no está auditada, así que el vídeo se ha enviado a tu bandeja de TikTok en vez de publicarse.');
+          warns.push('TikTok todavía no permite que WillyPost publique directamente, así que el vídeo está en tu bandeja de TikTok: ábrelo en la app y termínalo allí.');
           init = await initInbox();
         } else {
           throw e;
